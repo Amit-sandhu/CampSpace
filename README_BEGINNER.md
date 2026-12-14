@@ -22,10 +22,10 @@ project during the FEE presentation.
 
 ```bash
 npm install
-npm run dev
+npm run dev:all
 ```
 
-Then open the local Vite URL shown in the terminal.
+This starts Vite and the Express/MySQL backend. Then open the local Vite URL shown in the terminal.
 
 ### FEE syllabus lab
 
@@ -86,7 +86,9 @@ Start in this order:
 6. `src/apps/focus/FocusApp.jsx` → `FocusPage.jsx` — the best place to explain state, props,
    hooks, arrays, objects, reusable components and lifting state.
 7. `src/apps/focus/hooks/useLocalStorage.js` — custom hook + JSON + localStorage.
-8. `src/apps/cami/CamiAI.jsx` — `fetch`, promises, `async/await`, JSON and React state/effects.
+8. `src/apps/workspace-tools/ApiTasksPanel.jsx` and `taskApi.js` — REST calls, CRUD, search, filters and pagination.
+9. `src/apps/workspace-tools/GitHubExplorer.jsx` — external `fetch`, pagination and localStorage cache.
+10. `src/apps/cami/CamiAI.jsx` — `fetch`, promises, `async/await`, JSON and React state/effects.
 9. `src/lib/auth.js` and `src/lib/main.js` — DOM manipulation, event listeners, browser storage
    and the desktop-style workspace interactions.
 10. `src/fee-syllabus/FeeSyllabusPage.jsx` — simplest code to use when your teacher asks for
