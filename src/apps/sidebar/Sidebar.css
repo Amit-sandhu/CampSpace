@@ -1,163 +1,749 @@
 /*
- * BEGINNER GUIDE: src/apps/sidebar/Sidebar.css
- * This file controls the visual design and layout for this part of CampSpace.
- * Syllabus topics visible here: Flexbox, CSS Grid, Responsive design / media queries.
- * Rules are kept unchanged; comments explain the major layout/responsive sections.
+ * CampSpace sidebar - ClipDock style.
+ * Docked left, collapses to an icon rail, slides in as a drawer on small screens.
+ * Tokens (--cd-*) are defined in src/theme/clipdock.css.
  */
 
-.campspace-sidebar-menu-button {
+.cs-sidebar {
+  --cs-w: 260px;
+  --cs-w-collapsed: 72px;
   position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 2201;
-  width: 42px;
-  height: 42px;
+  inset: 0 auto 0 0;
+  z-index: 2100;
+  width: var(--cs-w);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px 12px;
+  background: var(--cd-sidebar-bg, #0a0a0b);
+  border-right: 1px solid var(--cd-border, #232326);
+  color: var(--cd-text, #fff);
+  transition:
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease;
+  overflow: hidden;
+}
+.cs-sidebar.is-collapsed {
+  width: var(--cs-w-collapsed);
+}
+
+/* Brand row */
+.cs-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 2px 4px 14px;
+  white-space: nowrap;
+}
+.cs-brand-logo {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   display: grid;
   place-items: center;
-  gap: 4px;
-  padding: 10px;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 12px;
-  color: white;
+  border: 3px;
+  border-radius: 100px;
   cursor: pointer;
-  transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
+  background: #fff;
+  color: #fff;
+  font-weight: 800;
+  font-size: 17px;
+  box-shadow: 0 6px 18px -6px rgba(123, 131, 255, 0.55);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease;
+}
+.cs-brand-logo:hover {
+  transform: rotate(-6deg) scale(1.07);
+  box-shadow: 0 10px 22px -6px rgba(123, 131, 255, 0.7);
+}
+.cs-brand-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+.cs-collapse-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cd-muted, #8a8a90);
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 200ms ease;
+}
+.cs-collapse-btn:hover {
+  background: var(--cd-hover, #17171a);
+  color: var(--cd-text, #fff);
+}
+.cs-collapse-btn:active {
+  transform: scale(0.92);
 }
 
-
-.campspace-sidebar-menu-button:active { transform: scale(1.25); }
-
-.campspace-sidebar-menu-button span {
-  display: block;
-  width: 19px;
-  height: 4px;
+/* Nav */
+.cs-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 0 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cd-border-strong, #333) transparent;
+}
+.cs-nav::-webkit-scrollbar {
+  width: 5px;
+}
+.cs-nav::-webkit-scrollbar-thumb {
+  background: var(--cd-border-strong, #333);
   border-radius: 99px;
-  background: currentColor;
-  transition: transform 180ms ease, opacity 180ms ease;
+}
+.cs-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.cs-nav-label {
+  padding: 6px 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--cd-muted, #8a8a90);
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    opacity 160ms ease,
+    height 200ms ease,
+    padding 200ms ease;
 }
 
+/* Item */
+.cs-item {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--cd-text, #fff);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease;
+}
+.cs-item:hover {
+  background: var(--cd-hover, #151517);
+  transform: translateX(3px);
+}
+.cs-item:active {
+  transform: translateX(3px) scale(0.985);
+}
+.cs-item.active {
+  background: var(--cd-active, #151517);
+  border-color: var(--cd-border, #26262a);
+  box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.6);
+}
+.cs-item:focus-visible,
+.cs-logout:focus-visible,
+.cs-collapse-btn:focus-visible,
+.cs-brand-logo:focus-visible,
+.cs-header-btn:focus-visible,
+.cs-float-menu:focus-visible {
+  outline: 2px solid #7b83ff;
+  outline-offset: 2px;
+}
+.cs-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 160ms ease;
+}
 
+/* Coloured app tile */
+.cs-icon {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #fff;
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms ease;
+}
+.cs-item:hover .cs-icon {
+  transform: scale(1.1) rotate(-4deg);
+}
+.cs-item.active .cs-icon {
+  box-shadow: 0 6px 16px -6px currentColor;
+}
+.cs-icon--coral {
+  background: #ff7a6b;
+  box-shadow: 0 5px 14px -7px #ff7a6b;
+}
+.cs-icon--pink {
+  background: #e58cbc;
+  box-shadow: 0 5px 14px -7px #e58cbc;
+}
+.cs-icon--teal {
+  background: #5fcfcb;
+  box-shadow: 0 5px 14px -7px #5fcfcb;
+}
+.cs-icon--indigo {
+  background: #6f7bff;
+  box-shadow: 0 5px 14px -7px #6f7bff;
+}
+.cs-icon--gray {
+  background: #a8a8b3;
+  box-shadow: 0 5px 14px -7px #a8a8b3;
+}
+.cs-icon--orange {
+  background: #f2a06b;
+  box-shadow: 0 5px 14px -7px #f2a06b;
+}
+.cs-icon--purple {
+  background: #a98bf0;
+  box-shadow: 0 5px 14px -7px #a98bf0;
+}
+.cs-icon--plain {
+  background: transparent;
+  color: var(--cd-muted, #8a8a90);
+  box-shadow: none;
+}
+.cs-item--plain:hover .cs-icon--plain {
+  color: var(--cd-text, #fff);
+}
+.cs-icon--avatar {
+  background: linear-gradient(135deg, #7b83ff, #a98bf0);
+  font-weight: 800;
+  font-size: 14px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+.cs-item--plain {
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--cd-muted, #9a9aa2);
+}
+.cs-item--plain:hover {
+  color: var(--cd-text, #fff);
+}
+.cs-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 0 0 0 2px var(--cd-sidebar-bg, #0a0a0b);
+}
 
-.campspace-sidebar-backdrop {
+/* Footer */
+.cs-footer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cd-border, #232326);
+}
+.cs-logout {
+  margin-top: 6px;
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--cd-border-strong, #38383d);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--cd-text, #fff);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 160ms ease;
+}
+.cs-logout:hover {
+  background: rgba(255, 95, 87, 0.1);
+  border-color: rgba(255, 95, 87, 0.55);
+  color: #ff6b63;
+}
+.cs-logout:active {
+  transform: scale(0.97);
+}
+
+/* Popovers (notifications / profile) */
+.cs-pop-wrap {
+  position: relative;
+}
+.cs-pop {
+  position: absolute;
+  left: calc(100% - 4px);
+  bottom: 0;
+  width: 250px;
+  z-index: 5;
+  padding: 10px;
+  background: var(--cd-surface-2, #121214);
+  border: 1px solid var(--cd-border-strong, #333);
+  border-radius: 16px;
+  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.6);
+  animation: cs-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cs-sidebar:not(.is-collapsed) .cs-pop {
+  left: 12px;
+  right: 12px;
+  width: auto;
+  bottom: calc(100% + 6px);
+}
+@keyframes cs-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cs-pop-title {
+  padding: 4px 6px 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cd-text, #fff);
+}
+.cs-pop-email {
+  padding: 0 6px 8px;
+  font-size: 12px;
+  color: var(--cd-muted, #8a8a90);
+  word-break: break-all;
+}
+.cs-pop-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 6px;
+  border-top: 1px solid var(--cd-border, #232326);
+  font-size: 12px;
+  color: var(--cd-muted, #8a8a90);
+}
+.cs-pop-item strong {
+  color: var(--cd-text, #fff);
+  font-size: 12.5px;
+}
+.cs-pop-action {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cd-text, #fff);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+.cs-pop-action:hover {
+  background: rgba(255, 95, 87, 0.12);
+  color: #ff6b63;
+}
+
+/* Collapsed rail */
+.cs-sidebar.is-collapsed .cs-brand {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+.cs-sidebar.is-collapsed .cs-nav-group {
+  margin-bottom: 4px;
+}
+.cs-sidebar.is-collapsed .cs-footer {
+  gap: 0;
+}
+.cs-sidebar.is-collapsed .cs-brand-name,
+.cs-sidebar.is-collapsed .cs-item-label {
+  display: none;
+}
+.cs-sidebar.is-collapsed .cs-nav-label {
+  height: 1px;
+  padding: 0;
+  margin: 6px 12px 8px;
+  background: var(--cd-border, #232326);
+  font-size: 0;
+}
+.cs-sidebar.is-collapsed .cs-item {
+  justify-content: center;
+  padding: 5px 0;
+}
+.cs-sidebar.is-collapsed .cs-item:hover {
+  transform: none;
+}
+.cs-sidebar.is-collapsed .cs-logout {
+  padding: 0;
+}
+
+/* Tooltips on the collapsed rail */
+.cs-sidebar.is-collapsed [data-tip]::after {
+  content: attr(data-tip);
+  position: fixed;
+  left: calc(var(--cs-w-collapsed) + 8px);
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--cd-surface-2, #1a1a1d);
+  color: var(--cd-text, #fff);
+  border: 1px solid var(--cd-border-strong, #333);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-4px);
+  transition:
+    opacity 140ms ease,
+    transform 160ms ease;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+}
+.cs-sidebar.is-collapsed [data-tip]:hover::after {
+  opacity: 1;
+  transform: none;
+}
+.cs-sidebar.is-collapsed {
+  overflow: visible;
+}
+
+/* Content offset: the page makes room for the docked sidebar */
+.campspace-route-shell {
+  padding-left: 260px;
+  transition: padding-left 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.campspace-sidebar-collapsed .campspace-route-shell {
+  padding-left: 72px;
+}
+
+/* Header */
+.cs-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 24px;
+  background: color-mix(in srgb, var(--cd-bg, #000) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--cd-border, #232326);
+  color: var(--cd-text, #fff);
+}
+.cs-header-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--cd-text, #fff);
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cs-header-btn:hover {
+  background: var(--cd-hover, #17171a);
+  transform: rotate(-8deg) scale(1.06);
+}
+.cs-header-menu:hover {
+  transform: scale(1.06);
+}
+.cs-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}
+.cs-crumbs span {
+  color: var(--cd-muted, #8a8a90);
+  font-weight: 600;
+}
+.cs-crumbs i {
+  width: 1px;
+  height: 16px;
+  background: var(--cd-border-strong, #38383d);
+}
+.cs-crumbs strong {
+  font-weight: 700;
+}
+.cs-header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cs-pill {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--cd-border-strong, #38383d);
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+.cs-pill:hover {
+  background: var(--cd-hover, #17171a);
+  transform: translateY(-1px);
+}
+
+/* Mobile floating button + backdrop */
+.cs-float-menu {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2050;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--cd-border-strong, #38383d);
+  border-radius: 13px;
+  background: var(--cd-surface, #0f0f10);
+  color: var(--cd-text, #fff);
+  box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+.cs-backdrop {
   position: fixed;
   inset: 0;
   z-index: 2090;
-  background: rgba(4, 8, 15, .18);
+  background: rgba(0, 0, 0, 0.55);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 180ms ease, visibility 180ms ease;
-  backdrop-filter: blur(1px);
+  transition:
+    opacity 220ms ease,
+    visibility 220ms ease;
 }
-
-
-.campspace-sidebar {
-  position: fixed;
-  top: 85px;
-  left: 14px;
-  bottom: 14px;
-  z-index: 2100;
-  width: 238px;
-  display: flex;
-  flex-direction: column;
-  padding: 14px 10px;
-  box-sizing: border-box;
-  background: rgba(17, 18, 19, .78);
-  border: 1px solid rgba(255,255,255,.11);
-  border-radius: 18px;
-  box-shadow: 0 24px 70px rgba(0,0,0,.28);
-  backdrop-filter: blur(22px) saturate(125%);
-  -webkit-backdrop-filter: blur(22px) saturate(125%);
-  transform: translateX(calc(-100% - 28px));
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: transform 190ms cubic-bezier(.22,1,.36,1), opacity 150ms ease, visibility 190ms ease;
-}
-
-.campspace-sidebar.is-open {
-  transform: translateX(0);
+.cs-backdrop.is-visible {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
 
-.campspace-sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 42px;
-  padding: 4px 8px 18px;
-  color: #f8fafc;
-  font-weight: 750;
-  letter-spacing: -.3px;
-  white-space: nowrap;
-  overflow: hidden;
+@media (max-width: 900px) {
+  .campspace-route-shell,
+  body.campspace-sidebar-collapsed .campspace-route-shell {
+    padding-left: 0;
+  }
+  .cs-sidebar,
+  .cs-sidebar.is-collapsed {
+    width: 280px;
+    z-index: 2100;
+    transform: translateX(-102%);
+    overflow: hidden;
+  }
+  .cs-sidebar.is-open {
+    transform: none;
+    box-shadow: 30px 0 80px rgba(0, 0, 0, 0.55);
+  }
+  .cs-sidebar.is-collapsed .cs-brand {
+    flex-direction: row;
+  }
+  .cs-sidebar.is-collapsed .cs-brand-name,
+  .cs-sidebar.is-collapsed .cs-item-label {
+    display: initial;
+  }
+  .cs-sidebar.is-collapsed .cs-item {
+    justify-content: flex-start;
+    padding: 5px 8px;
+  }
+  .cs-sidebar.is-collapsed .cs-nav-label {
+    height: auto;
+    padding: 6px 10px;
+    margin: 0;
+    background: none;
+    font-size: 12px;
+  }
+  .cs-sidebar.is-collapsed [data-tip]::after {
+    display: none;
+  }
+  .cs-float-menu {
+    display: grid;
+  }
+  .cs-header {
+    padding: 0 14px;
+  }
+  .cs-pill {
+    display: none;
+  }
 }
 
-.campspace-sidebar-logo {
+/* ---- Polish: clean scrolling rail, compact on short screens ---- */
+.cs-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.cs-nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.cs-nav {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 8px,
+    #000 calc(100% - 14px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 8px,
+    #000 calc(100% - 14px),
+    transparent 100%
+  );
+}
+.cs-icon svg {
+  display: block;
+  flex: none;
+}
+.cs-sidebar.is-collapsed .cs-brand-logo {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
+}
+.cs-sidebar.is-collapsed .cs-collapse-btn {
+  width: 32px;
+  height: 28px;
+}
+.cs-sidebar.is-collapsed .cs-item {
+  min-height: 42px;
+}
+/* collapsed footer: 2 x 2 grid of small icon buttons instead of a tall column */
+.cs-sidebar.is-collapsed .cs-footer {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 8px;
+}
+.cs-sidebar.is-collapsed .cs-footer .cs-pop-wrap,
+.cs-sidebar.is-collapsed .cs-footer > .cs-item,
+.cs-sidebar.is-collapsed .cs-footer > .cs-logout {
+  flex: 0 0 calc(50% - 4px);
+  min-width: 0;
+}
+.cs-sidebar.is-collapsed .cs-footer .cs-item {
+  min-height: 34px;
+  padding: 0;
+}
+.cs-sidebar.is-collapsed .cs-footer .cs-icon {
   width: 30px;
   height: 30px;
-  flex: 0 0 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background: #f8fafc;
-  color: #111827;
-  font-size: 15px;
-  font-weight: 800;
+  flex-basis: 30px;
+}
+.cs-sidebar.is-collapsed .cs-logout {
+  min-height: 34px;
+  margin-top: 0;
+  border-radius: 12px;
+}
+.cs-sidebar.is-collapsed .cs-pop {
+  bottom: 0;
+  left: calc(100% + 8px);
+}
+@media (max-height: 700px) {
+  .cs-brand {
+    min-height: 38px;
+    padding-bottom: 8px;
+  }
+  .cs-item {
+    min-height: 38px;
+  }
+  .cs-icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    border-radius: 9px;
+  }
+  .cs-nav-label {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  .cs-sidebar.is-collapsed .cs-item {
+    min-height: 36px;
+  }
 }
 
-.campspace-sidebar-nav { display: flex; flex-direction: column; gap: 3px; }
-
-.campspace-sidebar-item {
+/* Merch call to action, styled like a prominent sidebar support button. */
+.cs-merch-cta {
   width: 100%;
-  min-height: 40px;
+  min-height: 46px;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 0 10px;
+  gap: 12px;
+  padding: 7px 12px;
+  margin: 4px 0 8px;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #94a3b8;
-  cursor: pointer;
-  text-align: left;
+  border-radius: 12px;
+  background: var(--cd-accent);
+  color: #fff;
+  font: inherit;
   font-size: 14px;
-  font-weight: 550;
-  transition: background 140ms ease, color 140ms ease;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -10px var(--cd-accent);
+  transition:
+    transform 160ms ease,
+    filter 160ms ease;
 }
-
-.campspace-sidebar-item:hover,
-.campspace-sidebar-item.active {
-  background: rgba(255,255,255,.09);
-  color: #f8fafc;
+.cs-merch-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
 }
-
-.campspace-sidebar-item.active { font-weight: 650; }
-.campspace-sidebar-icon {
-  width: 22px;
-  flex: 0 0 22px;
-  display: grid;
-  place-items: center;
-  font-size: 19px;
-  line-height: 1;
+.cs-merch-cta .cs-icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
-.campspace-sidebar-label { overflow: hidden; white-space: nowrap; }
-.campspace-sidebar-spacer { flex: 1; }
-
-.campspace-sidebar-menu-button:focus-visible,
-.campspace-sidebar-item:focus-visible {
-  outline: 2px solid #60a5fa;
-  outline-offset: 2px;
+.cs-sidebar.is-collapsed .cs-merch-cta {
+  justify-content: center;
+  padding: 5px;
 }
-
-/* BEGINNER: Responsive layout section. These rules adapt the existing UI to smaller screens. */
-
-/* Mobile/tablet breakpoints are handled here without changing desktop behaviour. */
-
-/* Syllabus: responsive design + media queries + mobile-friendly layout. */
-
-@media (max-width: 700px) {
-  .campspace-sidebar-menu-button { top: 12px; left: 12px; }
-  .campspace-sidebar { top: 10px; left: 10px; bottom: 10px; width: min(238px, calc(100vw - 20px)); }
+.cs-sidebar.is-collapsed .cs-merch-cta .cs-item-label {
+  display: none;
 }

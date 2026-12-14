@@ -15,9 +15,7 @@ export { default as CalculatorApp } from './calculator/CalculatorApp.jsx';
 export { default as CodeEditorApp } from './code-editor/CodeEditorApp.jsx';
 export { default as AIChatApp } from './ai-chat/AIChatApp.jsx';
 export { default as CampusChatApp } from './campus-chat/CampusChatApp.jsx';
-export { default as ClassSessionApp } from './class-session/ClassSessionApp.jsx';
-export { default as ChalkpadWindow } from './chalkpad/ChalkpadWindow.jsx';
 
 export { default as Sidebar } from './sidebar/Sidebar.jsx';
 export { default as FocusApp } from './focus/FocusApp.jsx';
-export { default as CamiAI } from './cami/CamiAI.jsx';
+export { default as MerchPage } from './merch/MerchPage.jsx';

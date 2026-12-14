@@ -1,7 +1,9 @@
 /*
  * BEGINNER GUIDE: src/lib/main.js
  * This file handles the Legacy workspace DOM interactions.
- * Syllabus topics visible here: Fetch API / async-await, Browser storage / JSON, DOM events / event handling, ES6 spread/rest, ES6 let/const, props / component composition.
+ * Syllabus topics visible here: Fetch API / async-await, Browser storage / JSON, DOM
+ * events / event handling, ES6 spread/rest, ES6 let/const, props / component
+ * composition.
  * The code below keeps the original behaviour; comments explain the main jobs.
  */
 
@@ -28,10 +30,107 @@
 // It receives data/props, performs the required work, and returns the result or UI.
 // Keeping this job in one function makes the code easier to follow during the PPT.
 function runMainPageScript() {
-
   var canvas = document.getElementById('mainpage-canvas');
   var dock = document.querySelector('.mainpage-dock');
   var zCounter = 50; // goes up every time a window is brought to the front
+  var cleanupTasks = [];
+
+  function registerCleanup(fn) {
+    cleanupTasks.push(fn);
+  }
+
+  function currentSessionEmail() {
+    try {
+      var s = JSON.parse(localStorage.getItem('campspace_session') || 'null');
+      return s && s.email ? s.email : 'guest';
+    } catch (err) {
+      return 'guest';
+    }
+  }
+
+  function apiRequest(path, method, body) {
+    var opts = {
+      method: method || 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-campspace-user': currentSessionEmail(),
+      },
+    };
+    if (body !== undefined) {
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(path, opts).then(function (res) {
+      return res.json().then(function (data) {
+        if (!res.ok) throw new Error((data && data.error) || 'Request failed');
+        return data;
+      });
+    });
+  }
+
+  function bindLocationSelect(selectEl, storageKey, onChange) {
+    if (!selectEl)
+      return function () {
+        return 'MySQL Cloud (campspace_db)';
+      };
+    var lsKey = 'campspace-location-' + storageKey;
+    var currentLoc = 'MySQL Cloud (campspace_db)';
+    try {
+      currentLoc = localStorage.getItem(lsKey) || currentLoc;
+    } catch (err) {}
+
+    function syncSelectDisplay() {
+      var found = false;
+      for (var i = 0; i < selectEl.options.length; i++) {
+        if (selectEl.options[i].value === currentLoc) {
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        var existingCustom = selectEl.querySelector(
+          'option[data-custom-loc="1"]',
+        );
+        if (!existingCustom) {
+          existingCustom = document.createElement('option');
+          existingCustom.setAttribute('data-custom-loc', '1');
+          selectEl.insertBefore(existingCustom, selectEl.lastElementChild);
+        }
+        existingCustom.value = currentLoc;
+        existingCustom.textContent = currentLoc;
+      }
+      selectEl.value = currentLoc;
+    }
+
+    syncSelectDisplay();
+
+    selectEl.addEventListener('change', function () {
+      var val = selectEl.value;
+      if (val === '__custom__') {
+        var custom = window.prompt(
+          'Enter folder path to store data (e.g. D:\\College\\Notes):',
+          currentLoc,
+        );
+        if (custom && custom.trim()) {
+          currentLoc = custom.trim();
+          try {
+            localStorage.setItem(lsKey, currentLoc);
+          } catch (err) {}
+        }
+        syncSelectDisplay();
+        if (onChange) onChange(currentLoc);
+        return;
+      }
+      currentLoc = val;
+      try {
+        localStorage.setItem(lsKey, currentLoc);
+      } catch (err) {}
+      if (onChange) onChange(currentLoc);
+    });
+
+    return function () {
+      return currentLoc;
+    };
+  }
 
   /* ---------------------------------------------------------
      Window registry
@@ -53,7 +152,7 @@ function runMainPageScript() {
       open: !isHidden,
       minimized: false,
       maximized: false,
-      prevStyle: null
+      prevStyle: null,
     };
   }
 
@@ -72,7 +171,9 @@ function runMainPageScript() {
     }
 
     var windowData = windows[app];
-    var isRunning = windowData.open && !windowData.el.classList.contains('mainpage-window--hidden');
+    var isRunning =
+      windowData.open &&
+      !windowData.el.classList.contains('mainpage-window--hidden');
 
     if (isRunning) {
       item.classList.add('mainpage-dock-item--active');
@@ -138,6 +239,8 @@ function runMainPageScript() {
 
     if (windowData.maximized) {
       windowData.el.classList.remove('mainpage-window--maximized');
+      windowData.el.classList.remove('mainpage-window--fullscreen');
+      windowData.el.classList.remove('mainpage-window--maximized-canvas');
       windowData.maximized = false;
     }
 
@@ -173,16 +276,75 @@ function runMainPageScript() {
     }
 
     if (!windowData.maximized) {
+      // Save current style before maximizing
       windowData.prevStyle = windowData.el.getAttribute('style');
-      windowData.el.classList.add('mainpage-window--maximized');
+      // Maximize to canvas viewport (stays in canvas coordinate system)
+      maximizeToCanvasViewport(windowData);
       windowData.maximized = true;
+      // Listen for canvas transform changes to update maximized window
+      windowData.maximizeUpdateHandler = function () {
+        if (
+          windowData.maximized &&
+          windowData.el &&
+          !windowData.el.classList.contains('mainpage-window--hidden')
+        ) {
+          maximizeToCanvasViewport(windowData);
+        }
+      };
+      // Listen for canvas pan/zoom
+      if (canvasViewport) {
+        canvasViewport.addEventListener(
+          'transform',
+          windowData.maximizeUpdateHandler,
+        );
+      }
+      window.addEventListener('resize', windowData.maximizeUpdateHandler);
     } else {
-      windowData.el.classList.remove('mainpage-window--maximized');
+      // Restore previous style when exiting maximize
+      windowData.el.classList.remove('mainpage-window--maximized-canvas');
+      if (windowData.prevStyle) {
+        windowData.el.setAttribute('style', windowData.prevStyle);
+        windowData.prevStyle = null;
+      }
+      // Remove event listeners
+      if (windowData.maximizeUpdateHandler) {
+        if (canvasViewport) {
+          canvasViewport.removeEventListener(
+            'transform',
+            windowData.maximizeUpdateHandler,
+          );
+        }
+        window.removeEventListener('resize', windowData.maximizeUpdateHandler);
+        windowData.maximizeUpdateHandler = null;
+      }
       windowData.maximized = false;
     }
 
     bringToFront(app);
     scheduleSaveSession();
+  }
+
+  // Maximize window to fill the visible canvas viewport (stays in canvas coordinate system)
+  function maximizeToCanvasViewport(windowData) {
+    if (!canvas || !canvasViewport) return;
+
+    var zoom = Math.max(canvasZoom, 0.01);
+    var viewportRect = canvasViewport.getBoundingClientRect();
+    var canvasRect = canvas.getBoundingClientRect();
+
+    // Calculate visible canvas area in canvas coordinates
+    var visibleLeft = Math.max(0, (viewportRect.left - canvasRect.left) / zoom);
+    var visibleTop = Math.max(0, (viewportRect.top - canvasRect.top) / zoom);
+    var visibleWidth = Math.max(320, viewportRect.width / zoom);
+    var visibleHeight = Math.max(240, viewportRect.height / zoom);
+
+    // Apply maximized canvas class for styling
+    windowData.el.classList.add('mainpage-window--maximized-canvas');
+    // Set position and size in canvas coordinates
+    windowData.el.style.setProperty('--mainpage-x', visibleLeft + 'px');
+    windowData.el.style.setProperty('--mainpage-y', visibleTop + 'px');
+    windowData.el.style.width = visibleWidth + 'px';
+    windowData.el.style.height = visibleHeight + 'px';
   }
 
   // BEGINNER: toggleDockApp()
@@ -195,7 +357,9 @@ function runMainPageScript() {
       return;
     }
 
-    var isFrontmost = windowData.el.classList.contains('mainpage-window--front');
+    var isFrontmost = windowData.el.classList.contains(
+      'mainpage-window--front',
+    );
 
     if (!windowData.open || windowData.minimized) {
       openApp(app);
@@ -264,7 +428,7 @@ function runMainPageScript() {
       }
 
       var interactive = event.target.closest(
-        'select, input, textarea, a, [contenteditable="true"], [data-no-window-drag]'
+        'select, input, textarea, a, [contenteditable="true"], [data-no-window-drag]',
       );
       if (interactive) {
         return;
@@ -342,7 +506,9 @@ function runMainPageScript() {
       bringToFront(app);
     });
 
-    var actionButtons = windowElement.querySelectorAll('[data-mainpage-action]');
+    var actionButtons = windowElement.querySelectorAll(
+      '[data-mainpage-action]',
+    );
     for (var k = 0; k < actionButtons.length; k++) {
       setupActionButton(actionButtons[k], app);
     }
@@ -365,11 +531,20 @@ function runMainPageScript() {
   for (var r = 0; r < windowElements.length; r++) {
     (function (resizableWindow) {
       var resizeObserver = new ResizeObserver(function () {
-        if (!resizableWindow.classList.contains('mainpage-window--maximized')) {
+        if (
+          !resizableWindow.classList.contains('mainpage-window--maximized') &&
+          !resizableWindow.classList.contains('mainpage-window--fullscreen') &&
+          !resizableWindow.classList.contains(
+            'mainpage-window--maximized-canvas',
+          )
+        ) {
           scheduleSaveSession();
         }
       });
       resizeObserver.observe(resizableWindow);
+      registerCleanup(function () {
+        resizeObserver.disconnect();
+      });
     })(windowElements[r]);
   }
 
@@ -394,25 +569,37 @@ function runMainPageScript() {
   function applyCanvasTransform() {
     if (!canvas) return;
     canvas.style.transform =
-      'translate(' + canvasPanX + 'px, ' + canvasPanY + 'px) scale(' + canvasZoom + ')';
+      'translate(' +
+      canvasPanX +
+      'px, ' +
+      canvasPanY +
+      'px) scale(' +
+      canvasZoom +
+      ')';
   }
 
   if (canvasViewport && canvas) {
-    canvasViewport.addEventListener('wheel', function (event) {
-      if (event.ctrlKey || event.metaKey) return;
-      event.preventDefault();
-      var rect = canvasViewport.getBoundingClientRect();
-      var pointerX = event.clientX - rect.left;
-      var pointerY = event.clientY - rect.top;
-      var oldZoom = canvasZoom;
-      var zoomFactor = event.deltaY < 0 ? 1.1 : 0.9;
-      canvasZoom = Math.max(0.5, Math.min(2.5, oldZoom * zoomFactor));
-      var canvasPointX = (pointerX - canvasPanX) / oldZoom;
-      var canvasPointY = (pointerY - canvasPanY) / oldZoom;
-      canvasPanX = pointerX - canvasPointX * canvasZoom;
-      canvasPanY = pointerY - canvasPointY * canvasZoom;
-      applyCanvasTransform();
-    }, { passive:false });
+    canvasViewport.addEventListener(
+      'wheel',
+      function (event) {
+        if (event.ctrlKey || event.metaKey) return;
+        if (event.target.closest('.mainpage-window')) return;
+        event.preventDefault();
+        var rect = canvasViewport.getBoundingClientRect();
+        var pointerX = event.clientX - rect.left;
+        var pointerY = event.clientY - rect.top;
+        var oldZoom = canvasZoom;
+        var zoomFactor = event.deltaY < 0 ? 1.1 : 0.9;
+        canvasZoom = Math.max(0.5, Math.min(2.5, oldZoom * zoomFactor));
+        var canvasPointX = (pointerX - canvasPanX) / oldZoom;
+        var canvasPointY = (pointerY - canvasPanY) / oldZoom;
+        canvasPanX = pointerX - canvasPointX * canvasZoom;
+        canvasPanY = pointerY - canvasPointY * canvasZoom;
+        applyCanvasTransform();
+        canvasViewport.dispatchEvent(new CustomEvent('transform'));
+      },
+      { passive: false },
+    );
 
     // The context menu is suppressed only for the CTRL + right-drag gesture.
     canvasViewport.addEventListener('contextmenu', function (event) {
@@ -441,6 +628,7 @@ function runMainPageScript() {
         canvasPanX = startPanX + (moveEvent.clientX - startClientX);
         canvasPanY = startPanY + (moveEvent.clientY - startClientY);
         applyCanvasTransform();
+        canvasViewport.dispatchEvent(new CustomEvent('transform'));
       }
 
       function onPanUp() {
@@ -527,6 +715,10 @@ function runMainPageScript() {
   // It receives data/props, performs the required work, and returns the result or UI.
   // Keeping this job in one function makes the code easier to follow during the PPT.
   function openPalette() {
+    if (paletteInput) {
+      paletteInput.value = '';
+      filterPalette('');
+    }
     paletteOverlay.classList.add('mainpage-palette-overlay--open');
     setTimeout(function () {
       paletteInput.focus();
@@ -536,6 +728,85 @@ function runMainPageScript() {
   function closePalette() {
     paletteOverlay.classList.remove('mainpage-palette-overlay--open');
   }
+
+  function filterPalette(queryText) {
+    var q = String(queryText || '')
+      .trim()
+      .toLowerCase();
+    var rows = document.querySelectorAll(
+      '#mainpage-palette-results .mainpage-palette-row',
+    );
+    for (var i = 0; i < rows.length; i++) {
+      var label = rows[i].textContent.trim().toLowerCase();
+      rows[i].style.display = !q || label.indexOf(q) !== -1 ? '' : 'none';
+    }
+  }
+
+  if (paletteInput) {
+    paletteInput.addEventListener('input', function () {
+      filterPalette(paletteInput.value);
+    });
+    paletteInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        var rows = document.querySelectorAll(
+          '#mainpage-palette-results .mainpage-palette-row',
+        );
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].style.display !== 'none') {
+            rows[i].click();
+            break;
+          }
+        }
+      }
+    });
+  }
+
+  function setupNotificationsMenu() {
+    var wrap = document.getElementById('mainpage-notif-wrap');
+    var btn = document.getElementById('mainpage-notif-btn');
+    var menu = document.getElementById('mainpage-notif-menu');
+    var list = document.getElementById('mainpage-notif-list');
+    if (!wrap || !btn || !menu || !list) return;
+
+    function refreshNotifs() {
+      apiRequest('/api/health', 'GET')
+        .then(function () {
+          list.innerHTML =
+            '<div class="mainpage-notif-item"><b>MySQL Connected</b><span>Database campspace_db is connected.</span></div>' +
+            '<div class="mainpage-notif-item"><b>Storage Locations</b><span>Choose Save Location inside Notes, Code, or Chat.</span></div>';
+        })
+        .catch(function () {
+          list.innerHTML =
+            '<div class="mainpage-notif-item"><b>Backend Offline</b><span>Run <code>npm run dev:all</code> to connect MySQL.</span></div>';
+        });
+    }
+
+    function closeNotifs() {
+      menu.classList.remove('mainpage-notif-menu--open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      var open = !menu.classList.contains('mainpage-notif-menu--open');
+      if (open) {
+        refreshNotifs();
+        menu.classList.add('mainpage-notif-menu--open');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeNotifs();
+      }
+    });
+
+    function onNotifDocClick(event) {
+      if (!wrap.contains(event.target)) closeNotifs();
+    }
+    document.addEventListener('click', onNotifDocClick);
+    registerCleanup(function () {
+      document.removeEventListener('click', onNotifDocClick);
+    });
+  }
+  setupNotificationsMenu();
 
   var searchTrigger = document.getElementById('mainpage-search-trigger');
   if (searchTrigger) {
@@ -553,7 +824,7 @@ function runMainPageScript() {
     }
   });
 
-  document.addEventListener('keydown', function (event) {
+  function onPaletteKeyDown(event) {
     var key = event.key.toLowerCase();
     var usedCtrlOrCmd = event.metaKey || event.ctrlKey;
 
@@ -564,6 +835,10 @@ function runMainPageScript() {
     if (event.key === 'Escape') {
       closePalette();
     }
+  }
+  document.addEventListener('keydown', onPaletteKeyDown);
+  registerCleanup(function () {
+    document.removeEventListener('keydown', onPaletteKeyDown);
   });
 
   // BEGINNER: setupPaletteAppButton()
@@ -578,7 +853,9 @@ function runMainPageScript() {
     });
   }
 
-  var paletteAppButtons = document.querySelectorAll('[data-mainpage-palette-app]');
+  var paletteAppButtons = document.querySelectorAll(
+    '[data-mainpage-palette-app]',
+  );
   for (var p = 0; p < paletteAppButtons.length; p++) {
     setupPaletteAppButton(paletteAppButtons[p]);
   }
@@ -597,7 +874,9 @@ function runMainPageScript() {
     });
   }
 
-  var paletteCommandButtons = document.querySelectorAll('[data-mainpage-palette-command]');
+  var paletteCommandButtons = document.querySelectorAll(
+    '[data-mainpage-palette-command]',
+  );
   for (var q = 0; q < paletteCommandButtons.length; q++) {
     setupPaletteCommandButton(paletteCommandButtons[q]);
   }
@@ -612,15 +891,26 @@ function runMainPageScript() {
   var dashboardDate = document.getElementById('mainpage-dashboard-date');
   if (dashboardDate) {
     dashboardDate.textContent = new Date().toLocaleDateString(undefined, {
-      weekday: 'long', month: 'short', day: 'numeric'
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
     });
   }
 
-  var dashboardOpenButtons = document.querySelectorAll('[data-mainpage-dashboard-open]');
-  for (var dashboardButtonIndex = 0; dashboardButtonIndex < dashboardOpenButtons.length; dashboardButtonIndex++) {
-    dashboardOpenButtons[dashboardButtonIndex].addEventListener('click', function () {
-      openApp(this.getAttribute('data-mainpage-dashboard-open'));
-    });
+  var dashboardOpenButtons = document.querySelectorAll(
+    '[data-mainpage-dashboard-open]',
+  );
+  for (
+    var dashboardButtonIndex = 0;
+    dashboardButtonIndex < dashboardOpenButtons.length;
+    dashboardButtonIndex++
+  ) {
+    dashboardOpenButtons[dashboardButtonIndex].addEventListener(
+      'click',
+      function () {
+        openApp(this.getAttribute('data-mainpage-dashboard-open'));
+      },
+    );
   }
 
   var defaultLayout = {
@@ -632,7 +922,7 @@ function runMainPageScript() {
     code: { x: 120, y: 460 },
     aichat: { x: 780, y: 460 },
     chat: { x: 1010, y: 460 },
-    session: { x: 1010, y: 90 }
+    session: { x: 1010, y: 90 },
   };
 
   // BEGINNER: autoArrange()
@@ -649,17 +939,33 @@ function runMainPageScript() {
     for (var r = 0; r < appNames.length; r++) {
       var app = appNames[r];
       var windowData = windows[app];
-      if (!windowData || !windowData.open || windowData.el.classList.contains('mainpage-window--hidden')) {
+      if (
+        !windowData ||
+        !windowData.open ||
+        windowData.el.classList.contains('mainpage-window--hidden')
+      ) {
         continue;
       }
 
       if (windowData.maximized) {
         windowData.el.classList.remove('mainpage-window--maximized');
+        windowData.el.classList.remove('mainpage-window--fullscreen');
+        windowData.el.classList.remove('mainpage-window--maximized-canvas');
         windowData.maximized = false;
       }
 
-      var width = Math.max(280, windowData.el.offsetWidth || parseFloat(getComputedStyle(windowData.el).width) || 420);
-      var height = Math.max(180, windowData.el.offsetHeight || parseFloat(getComputedStyle(windowData.el).height) || 300);
+      var width = Math.max(
+        280,
+        windowData.el.offsetWidth ||
+          parseFloat(getComputedStyle(windowData.el).width) ||
+          420,
+      );
+      var height = Math.max(
+        180,
+        windowData.el.offsetHeight ||
+          parseFloat(getComputedStyle(windowData.el).height) ||
+          300,
+      );
       items.push({ app: app, el: windowData.el, width: width, height: height });
     }
 
@@ -671,7 +977,9 @@ function runMainPageScript() {
     // than at a fixed canvas origin. That makes Auto-arrange bring windows to
     // the current workspace view even after the canvas has been panned or
     // zoomed somewhere else.
-    var viewportRect = canvasViewport ? canvasViewport.getBoundingClientRect() : null;
+    var viewportRect = canvasViewport
+      ? canvasViewport.getBoundingClientRect()
+      : null;
     var canvasRect = canvas ? canvas.getBoundingClientRect() : null;
     var zoom = Math.max(canvasZoom, 0.01);
     var visibleLeft = 0;
@@ -694,7 +1002,7 @@ function runMainPageScript() {
     // Put the widest windows first. This produces a much more compact packing
     // when the user has a mix of narrow and very wide resized windows.
     items.sort(function (a, b) {
-      return (b.width * b.height) - (a.width * a.height);
+      return b.width * b.height - a.width * a.height;
     });
 
     for (var i = 0; i < items.length; i++) {
@@ -750,7 +1058,7 @@ function runMainPageScript() {
         height: parseFloat(computedStyle.height) || 0,
         open: windowData.open,
         minimized: windowData.minimized,
-        maximized: windowData.maximized
+        maximized: windowData.maximized,
       };
     }
 
@@ -775,6 +1083,8 @@ function runMainPageScript() {
 
       if (windowData.maximized) {
         windowData.el.classList.remove('mainpage-window--maximized');
+        windowData.el.classList.remove('mainpage-window--fullscreen');
+        windowData.el.classList.remove('mainpage-window--maximized-canvas');
         windowData.maximized = false;
       }
 
@@ -807,7 +1117,10 @@ function runMainPageScript() {
   // Keeping this job in one function makes the code easier to follow during the PPT.
   function saveSession() {
     try {
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(captureCurrentLayout()));
+      localStorage.setItem(
+        SESSION_STORAGE_KEY,
+        JSON.stringify(captureCurrentLayout()),
+      );
     } catch (err) {
       // localStorage might be unavailable - session just won't persist.
     }
@@ -822,6 +1135,10 @@ function runMainPageScript() {
     clearTimeout(sessionSaveTimer);
     sessionSaveTimer = setTimeout(saveSession, 400);
   }
+
+  registerCleanup(function () {
+    clearTimeout(sessionSaveTimer);
+  });
 
   // BEGINNER: restoreSession()
   // Main job: perform one focused task for this file.
@@ -945,7 +1262,8 @@ function runMainPageScript() {
         deleteBtn.className = 'mainpage-layout-delete-btn';
         deleteBtn.setAttribute('data-layout-name', layoutName);
         deleteBtn.setAttribute('aria-label', 'Delete layout ' + layoutName);
-        deleteBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        deleteBtn.innerHTML =
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
         row.appendChild(applyBtn);
         row.appendChild(deleteBtn);
@@ -973,6 +1291,17 @@ function runMainPageScript() {
       }
     });
 
+    // Fetch saved layouts from the MySQL database (through the Node server) on startup
+    apiRequest('/api/layouts', 'GET')
+      .then(function (dbLayouts) {
+        if (dbLayouts && typeof dbLayouts === 'object') {
+          var merged = Object.assign({}, getSavedLayouts(), dbLayouts);
+          setSavedLayouts(merged);
+          renderList();
+        }
+      })
+      .catch(function () {});
+
     list.addEventListener('click', function (event) {
       var applyBtn = event.target.closest('.mainpage-layout-apply-btn');
       var deleteBtn = event.target.closest('.mainpage-layout-delete-btn');
@@ -990,10 +1319,15 @@ function runMainPageScript() {
 
       if (deleteBtn) {
         event.stopPropagation();
+        var delName = deleteBtn.getAttribute('data-layout-name');
         var currentLayouts = getSavedLayouts();
-        delete currentLayouts[deleteBtn.getAttribute('data-layout-name')];
+        delete currentLayouts[delName];
         setSavedLayouts(currentLayouts);
         renderList();
+        apiRequest(
+          '/api/layouts/' + encodeURIComponent(delName),
+          'DELETE',
+        ).catch(function () {});
       }
     });
 
@@ -1005,11 +1339,16 @@ function runMainPageScript() {
           return;
         }
 
+        var snapshot = captureCurrentLayout();
         var layouts = getSavedLayouts();
-        layouts[name] = captureCurrentLayout();
+        layouts[name] = snapshot;
         setSavedLayouts(layouts);
         nameInput.value = '';
         renderList();
+        apiRequest('/api/layouts', 'POST', {
+          name: name,
+          layout: snapshot,
+        }).catch(function () {});
       });
 
       nameInput.addEventListener('keydown', function (event) {
@@ -1020,16 +1359,21 @@ function runMainPageScript() {
       });
     }
 
-    document.addEventListener('click', function (event) {
+    function onLayoutsDocClick(event) {
       if (!wrap.contains(event.target)) {
         closeMenu();
       }
-    });
-
-    document.addEventListener('keydown', function (event) {
+    }
+    function onLayoutsDocKeyDown(event) {
       if (event.key === 'Escape') {
         closeMenu();
       }
+    }
+    document.addEventListener('click', onLayoutsDocClick);
+    document.addEventListener('keydown', onLayoutsDocKeyDown);
+    registerCleanup(function () {
+      document.removeEventListener('click', onLayoutsDocClick);
+      document.removeEventListener('keydown', onLayoutsDocKeyDown);
     });
   }
 
@@ -1054,8 +1398,18 @@ function runMainPageScript() {
     }
 
     var monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
 
     var today = new Date();
@@ -1068,14 +1422,19 @@ function runMainPageScript() {
     // It receives data/props, performs the required work, and returns the result or UI.
     // Keeping this job in one function makes the code easier to follow during the PPT.
     function isSameDay(a, b) {
-      return a.getFullYear() === b.getFullYear() &&
+      return (
+        a.getFullYear() === b.getFullYear() &&
         a.getMonth() === b.getMonth() &&
-        a.getDate() === b.getDate();
+        a.getDate() === b.getDate()
+      );
     }
 
     function onCellClick(cellDate) {
       selected = cellDate;
-      if (cellDate.getMonth() !== viewMonth || cellDate.getFullYear() !== viewYear) {
+      if (
+        cellDate.getMonth() !== viewMonth ||
+        cellDate.getFullYear() !== viewYear
+      ) {
         viewMonth = cellDate.getMonth();
         viewYear = cellDate.getFullYear();
       }
@@ -1107,7 +1466,11 @@ function runMainPageScript() {
         var inMonth;
 
         if (dayNum < 1) {
-          cellDate = new Date(viewYear, viewMonth - 1, daysInPrevMonth + dayNum);
+          cellDate = new Date(
+            viewYear,
+            viewMonth - 1,
+            daysInPrevMonth + dayNum,
+          );
           inMonth = false;
         } else if (dayNum > daysInMonth) {
           cellDate = new Date(viewYear, viewMonth + 1, dayNum - daysInMonth);
@@ -1140,12 +1503,130 @@ function runMainPageScript() {
       }
 
       if (selected) {
-        var dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-        selectedOut.textContent = 'Selected: ' + selected.toLocaleDateString(undefined, dateOptions);
+        var dateOptions = {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        };
+        selectedOut.textContent =
+          'Selected: ' + selected.toLocaleDateString(undefined, dateOptions);
       } else {
         selectedOut.textContent = 'Pick a date';
       }
+      renderEventsForSelectedDate();
     }
+
+    var EVENTS_LOCAL_KEY = 'campspace-calendar-events';
+    var eventTitleInput = document.getElementById('mainpage-cal-event-title');
+    var eventTimeInput = document.getElementById('mainpage-cal-event-time');
+    var eventAddBtn = document.getElementById('mainpage-cal-event-add');
+    var eventsListEl = document.getElementById('mainpage-cal-events-list');
+    var cachedEvents = [];
+    try {
+      cachedEvents =
+        JSON.parse(localStorage.getItem(EVENTS_LOCAL_KEY) || '[]') || [];
+    } catch (err) {
+      cachedEvents = [];
+    }
+
+    function toIsoDate(d) {
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return d.getFullYear() + '-' + m + '-' + day;
+    }
+
+    function saveLocalEvents() {
+      try {
+        localStorage.setItem(EVENTS_LOCAL_KEY, JSON.stringify(cachedEvents));
+      } catch (err) {}
+      window.dispatchEvent(new CustomEvent('campspace:events-updated'));
+    }
+
+    function renderEventsForSelectedDate() {
+      if (!eventsListEl) return;
+      eventsListEl.innerHTML = '';
+      var activeDate = selected ? toIsoDate(selected) : toIsoDate(today);
+      var matching = cachedEvents.filter(function (ev) {
+        return ev.eventDate === activeDate;
+      });
+      if (matching.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'mainpage-cal-event-empty';
+        empty.textContent = 'No events for ' + activeDate;
+        eventsListEl.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < matching.length; i++) {
+        (function (ev) {
+          var row = document.createElement('div');
+          row.className = 'mainpage-cal-event-row';
+          var labelEl = document.createElement('span');
+          labelEl.textContent = ev.title + ' · ' + (ev.eventTime || 'All Day');
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '×';
+          delBtn.setAttribute('aria-label', 'Delete event');
+          delBtn.addEventListener('click', function () {
+            cachedEvents = cachedEvents.filter(function (x) {
+              return x.id !== ev.id;
+            });
+            saveLocalEvents();
+            renderEventsForSelectedDate();
+            apiRequest('/api/events/' + ev.id, 'DELETE').catch(function () {});
+          });
+          row.appendChild(labelEl);
+          row.appendChild(delBtn);
+          eventsListEl.appendChild(row);
+        })(matching[i]);
+      }
+    }
+
+    if (eventAddBtn && eventTitleInput) {
+      eventAddBtn.addEventListener('click', function () {
+        var title = eventTitleInput.value.trim();
+        if (!title) {
+          eventTitleInput.focus();
+          return;
+        }
+        var targetDate = toIsoDate(selected || today);
+        var timeText =
+          (eventTimeInput && eventTimeInput.value.trim()) || 'All Day';
+        eventTitleInput.value = '';
+        if (eventTimeInput) eventTimeInput.value = '';
+
+        apiRequest('/api/events', 'POST', {
+          eventDate: targetDate,
+          title: title,
+          eventTime: timeText,
+        })
+          .then(function (created) {
+            cachedEvents.push(created);
+            saveLocalEvents();
+            renderEventsForSelectedDate();
+          })
+          .catch(function () {
+            cachedEvents.push({
+              id: Date.now(),
+              eventDate: targetDate,
+              title: title,
+              eventTime: timeText,
+            });
+            saveLocalEvents();
+            renderEventsForSelectedDate();
+          });
+      });
+    }
+
+    apiRequest('/api/events', 'GET')
+      .then(function (list) {
+        if (Array.isArray(list)) {
+          cachedEvents = list;
+          saveLocalEvents();
+          renderEventsForSelectedDate();
+        }
+      })
+      .catch(function () {});
 
     prevBtn.addEventListener('click', function () {
       viewMonth = viewMonth - 1;
@@ -1189,14 +1670,19 @@ function runMainPageScript() {
     var count = document.getElementById('mainpage-notepad-count');
     var status = document.getElementById('mainpage-notepad-status');
     var clearBtn = document.getElementById('mainpage-notepad-clear');
+    var saveBtn = document.getElementById('mainpage-notepad-save');
+    var locSelect = document.getElementById('mainpage-notepad-location');
     if (!textarea) {
       return;
     }
 
     var saveTimer = null;
     var NOTEPAD_STORAGE_KEY = 'campspace-notepad-text';
+    var getLocation = bindLocationSelect(locSelect, 'notepad', function () {
+      persistNoteToDb();
+    });
 
-    // Pick up whatever was typed last time, if anything.
+    // Pick up whatever was typed last time from localStorage, then sync from MySQL.
     try {
       var savedNotepadText = localStorage.getItem(NOTEPAD_STORAGE_KEY);
       if (savedNotepadText !== null) {
@@ -1205,6 +1691,53 @@ function runMainPageScript() {
     } catch (err) {
       // localStorage unavailable - notepad just starts empty.
     }
+
+    function persistNoteToDb() {
+      var loc = getLocation();
+      try {
+        localStorage.setItem(NOTEPAD_STORAGE_KEY, textarea.value);
+      } catch (err) {}
+
+      apiRequest('/api/notes', 'POST', {
+        title: 'Quick Note',
+        content: textarea.value,
+        storageLocation: loc,
+      })
+        .then(function (res) {
+          status.textContent =
+            res && res.savedToDisk
+              ? 'Saved (MySQL + Folder)'
+              : 'Saved to MySQL';
+        })
+        .catch(function () {
+          status.textContent = 'Saved locally';
+        });
+    }
+
+    apiRequest('/api/notes', 'GET')
+      .then(function (note) {
+        if (
+          note &&
+          typeof note.content === 'string' &&
+          note.content.length > 0
+        ) {
+          textarea.value = note.content;
+          try {
+            localStorage.setItem(NOTEPAD_STORAGE_KEY, note.content);
+          } catch (err) {}
+          updateCount();
+        }
+        if (note && note.storageLocation && locSelect) {
+          try {
+            localStorage.setItem(
+              'campspace-location-notepad',
+              note.storageLocation,
+            );
+          } catch (err) {}
+          bindLocationSelect(locSelect, 'notepad');
+        }
+      })
+      .catch(function () {});
 
     // BEGINNER: updateCount()
     // Main job: perform one focused task for this file.
@@ -1229,7 +1762,14 @@ function runMainPageScript() {
         charLabel = 'characters';
       }
 
-      count.textContent = wordCount + ' ' + wordLabel + ' \u00B7 ' + text.length + ' ' + charLabel;
+      count.textContent =
+        wordCount +
+        ' ' +
+        wordLabel +
+        ' \u00B7 ' +
+        text.length +
+        ' ' +
+        charLabel;
     }
 
     textarea.addEventListener('input', function () {
@@ -1237,25 +1777,20 @@ function runMainPageScript() {
       status.textContent = 'Editing\u2026';
 
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(function () {
-        try {
-          localStorage.setItem(NOTEPAD_STORAGE_KEY, textarea.value);
-        } catch (err) {
-          // localStorage unavailable - text just won't persist.
-        }
-        status.textContent = 'Saved';
-      }, 600);
+      saveTimer = setTimeout(persistNoteToDb, 700);
     });
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function () {
+        clearTimeout(saveTimer);
+        persistNoteToDb();
+      });
+    }
 
     clearBtn.addEventListener('click', function () {
       textarea.value = '';
       updateCount();
-      try {
-        localStorage.setItem(NOTEPAD_STORAGE_KEY, '');
-      } catch (err) {
-        // localStorage unavailable - nothing to clear there.
-      }
-      status.textContent = 'Saved';
+      persistNoteToDb();
       textarea.focus();
     });
 
@@ -1295,11 +1830,8 @@ function runMainPageScript() {
         return 'Error';
       }
 
-      var s = String(n);
-      if (s.length > 14) {
-        s = n.toPrecision(12).replace(/\.?0+$/, '');
-      }
-      return s;
+      var clean = Number(n.toPrecision(12));
+      return String(clean);
     }
 
     // BEGINNER: render()
@@ -1321,7 +1853,7 @@ function runMainPageScript() {
     // It receives data/props, performs the required work, and returns the result or UI.
     // Keeping this job in one function makes the code easier to follow during the PPT.
     function inputNumber(d) {
-      if (justEvaluated) {
+      if (current === 'Error' || justEvaluated) {
         if (d === '.') {
           current = '0.';
         } else {
@@ -1351,6 +1883,10 @@ function runMainPageScript() {
     // It receives data/props, performs the required work, and returns the result or UI.
     // Keeping this job in one function makes the code easier to follow during the PPT.
     function chooseOperator(op) {
+      if (current === 'Error') {
+        clearAll();
+        return;
+      }
       if (operator && previous !== null && !justEvaluated) {
         evaluate();
       }
@@ -1476,7 +2012,9 @@ function runMainPageScript() {
     var resetBtn = document.getElementById('mainpage-code-reset');
     var runBtn = document.getElementById('mainpage-code-run');
     var clearTermBtn = document.getElementById('mainpage-code-clear-term');
-    var terminalOutput = document.getElementById('mainpage-code-terminal-output');
+    var terminalOutput = document.getElementById(
+      'mainpage-code-terminal-output',
+    );
     var terminal = document.getElementById('mainpage-code-terminal');
     var resizeHandle = document.getElementById('mainpage-code-resize-handle');
     var codeBody = document.getElementById('mainpage-code-body');
@@ -1497,19 +2035,23 @@ function runMainPageScript() {
       javascript: 'console.log("Hello, CampSpace!");\n',
       html: '<!DOCTYPE html>\n<html>\n<head>\n  <title>My Page</title>\n</head>\n<body>\n  <h1>Hello, CampSpace!</h1>\n</body>\n</html>\n',
       css: 'body {\n  font-family: sans-serif;\n  background: #fafafb;\n  color: #111827;\n}\n\nh1 {\n  color: #2563eb;\n}\n',
-      react: 'function App() {\n  return (\n    <div>\n      <h1>Hello, CampSpace!</h1>\n    </div>\n  );\n}\n\nexport default App;\n',
-      mysql: 'CREATE TABLE students (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    name VARCHAR(100),\n    grade VARCHAR(10)\n);\n\nSELECT * FROM students;\n',
-       typescript: 'const message: string = "Hello, CampSpace!";\nconsole.log(message);\n',
-       go: 'package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello, CampSpace!")\n}\n',
-       rust: 'fn main() {\n    println!("Hello, CampSpace!");\n}\n',
-       csharp: 'using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello, CampSpace!");\n    }\n}\n',
-       kotlin: 'fun main() {\n    println("Hello, CampSpace!")\n}\n',
-       swift: 'print("Hello, CampSpace!")\n',
-       php: '<?php\necho "Hello, CampSpace!\\n";\n?>\n',
-       ruby: 'puts "Hello, CampSpace!"\n',
-       bash: '#!/usr/bin/env bash\necho "Hello, CampSpace!"\n',
-       lua: 'print("Hello, CampSpace!")\n',
-       r: 'cat("Hello, CampSpace!\\n")\n'
+      react:
+        'function App() {\n  return (\n    <div>\n      <h1>Hello, CampSpace!</h1>\n    </div>\n  );\n}\n\nexport default App;\n',
+      mysql:
+        'CREATE TABLE students (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    name VARCHAR(100),\n    grade VARCHAR(10)\n);\n\nSELECT * FROM students;\n',
+      typescript:
+        'const message: string = "Hello, CampSpace!";\nconsole.log(message);\n',
+      go: 'package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello, CampSpace!")\n}\n',
+      rust: 'fn main() {\n    println!("Hello, CampSpace!");\n}\n',
+      csharp:
+        'using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello, CampSpace!");\n    }\n}\n',
+      kotlin: 'fun main() {\n    println("Hello, CampSpace!")\n}\n',
+      swift: 'print("Hello, CampSpace!")\n',
+      php: '<?php\necho "Hello, CampSpace!\\n";\n?>\n',
+      ruby: 'puts "Hello, CampSpace!"\n',
+      bash: '#!/usr/bin/env bash\necho "Hello, CampSpace!"\n',
+      lua: 'print("Hello, CampSpace!")\n',
+      r: 'cat("Hello, CampSpace!\\n")\n',
     };
 
     /* ---- per-language saved content ---- */
@@ -1633,7 +2175,8 @@ function runMainPageScript() {
         event.preventDefault();
         var start = textarea.selectionStart;
         var end = textarea.selectionEnd;
-        textarea.value = textarea.value.slice(0, start) + '  ' + textarea.value.slice(end);
+        textarea.value =
+          textarea.value.slice(0, start) + '  ' + textarea.value.slice(end);
         textarea.selectionStart = textarea.selectionEnd = start + 2;
         updateGutter();
       }
@@ -1666,20 +2209,24 @@ function runMainPageScript() {
     applyFontSize();
 
     var codePane = document.getElementById('mainpage-code-pane');
-    codePane.addEventListener('wheel', function (event) {
-      var usedCtrlOrCmd = event.ctrlKey || event.metaKey;
-      if (!usedCtrlOrCmd) {
-        return; // plain scrolling should scroll the code, not zoom it
-      }
-      event.preventDefault();
+    codePane.addEventListener(
+      'wheel',
+      function (event) {
+        var usedCtrlOrCmd = event.ctrlKey || event.metaKey;
+        if (!usedCtrlOrCmd) {
+          return; // plain scrolling should scroll the code, not zoom it
+        }
+        event.preventDefault();
 
-      if (event.deltaY < 0) {
-        fontSize = Math.min(fontSize + 1, 28);
-      } else {
-        fontSize = Math.max(fontSize - 1, 10);
-      }
-      applyFontSize();
-    }, { passive: false });
+        if (event.deltaY < 0) {
+          fontSize = Math.min(fontSize + 1, 28);
+        } else {
+          fontSize = Math.max(fontSize - 1, 10);
+        }
+        applyFontSize();
+      },
+      { passive: false },
+    );
 
     /* ---- drag to resize the terminal panel ---- */
     if (resizeHandle && terminal) {
@@ -1791,7 +2338,10 @@ function runMainPageScript() {
         var runner = new Function(code);
         runner();
         if (!wroteAnything) {
-          writeToTerminal('(ran with no output — try console.log(...) to print something)', 'mainpage-term-info');
+          writeToTerminal(
+            '(ran with no output — try console.log(...) to print something)',
+            'mainpage-term-info',
+          );
         }
       } catch (err) {
         writeToTerminal(err.name + ': ' + err.message, 'mainpage-term-error');
@@ -1817,7 +2367,10 @@ function runMainPageScript() {
 
       var doc = code;
       if (isCss) {
-        doc = '<!DOCTYPE html><html><head><style>' + code + '</style></head>' +
+        doc =
+          '<!DOCTYPE html><html><head><style>' +
+          code +
+          '</style></head>' +
           '<body><h1>Hello, CampSpace!</h1><p>This is a live preview of your CSS applied ' +
           'to a couple of sample elements.</p><button>A button</button></body></html>';
       }
@@ -1828,7 +2381,10 @@ function runMainPageScript() {
       iframe.srcdoc = doc;
     }
 
-    var CODE_RUNNER_URL = (window.CAMPSPACE_CODE_RUNNER_URL || 'https://emkc.org/api/v2/piston/execute').replace(/\/$/, '');
+    var CODE_RUNNER_URL = (
+      window.CAMPSPACE_CODE_RUNNER_URL ||
+      'https://emkc.org/api/v2/piston/execute'
+    ).replace(/\/$/, '');
 
     var runnerLanguageMap = {
       python: { language: 'python', version: '*', file: 'main.py' },
@@ -1847,18 +2403,24 @@ function runMainPageScript() {
       swift: { language: 'swift', version: '*', file: 'main.swift' },
       dart: { language: 'dart', version: '*', file: 'main.dart' },
       lua: { language: 'lua', version: '*', file: 'main.lua' },
-      r: { language: 'r', version: '*', file: 'main.r' }
+      r: { language: 'r', version: '*', file: 'main.r' },
     };
 
     async function runRemoteCode(lang, code) {
       clearTerminal();
       var runtime = runnerLanguageMap[lang];
       if (!runtime) {
-        writeToTerminal('No execution runtime is configured for ' + lang + '.', 'mainpage-term-error');
+        writeToTerminal(
+          'No execution runtime is configured for ' + lang + '.',
+          'mainpage-term-error',
+        );
         return;
       }
 
-      writeToTerminal('Running ' + langSelect.options[langSelect.selectedIndex].text + '…', 'mainpage-term-info');
+      writeToTerminal(
+        'Running ' + langSelect.options[langSelect.selectedIndex].text + '…',
+        'mainpage-term-info',
+      );
 
       try {
         var response = await fetch(CODE_RUNNER_URL, {
@@ -1868,13 +2430,16 @@ function runMainPageScript() {
             language: runtime.language,
             version: runtime.version,
             files: [{ name: runtime.file, content: code }],
-            stdin: ''
-          })
+            stdin: '',
+          }),
         });
 
         var data = await response.json();
         if (!response.ok) {
-          throw new Error((data && (data.message || data.error)) || ('Runner returned HTTP ' + response.status));
+          throw new Error(
+            (data && (data.message || data.error)) ||
+              'Runner returned HTTP ' + response.status,
+          );
         }
 
         var compile = data.compile || {};
@@ -1892,11 +2457,20 @@ function runMainPageScript() {
           writeToTerminal(run.stderr, 'mainpage-term-error');
         }
         if (!compile.output && !compile.stderr && !run.stdout && !run.stderr) {
-          writeToTerminal('Program finished successfully with no output.', 'mainpage-term-info');
+          writeToTerminal(
+            'Program finished successfully with no output.',
+            'mainpage-term-info',
+          );
         }
       } catch (err) {
-        writeToTerminal('Code runner unavailable: ' + err.message, 'mainpage-term-error');
-        writeToTerminal('The editor still works offline. For full multi-language execution, set window.CAMPSPACE_CODE_RUNNER_URL to your Piston-compatible runner.', 'mainpage-term-info');
+        writeToTerminal(
+          'Code runner unavailable: ' + err.message,
+          'mainpage-term-error',
+        );
+        writeToTerminal(
+          'The editor still works offline. For full multi-language execution, set window.CAMPSPACE_CODE_RUNNER_URL to your Piston-compatible runner.',
+          'mainpage-term-info',
+        );
       }
     }
 
@@ -1915,8 +2489,14 @@ function runMainPageScript() {
         runRemoteCode('javascript', code);
       } else if (currentLang === 'mysql') {
         clearTerminal();
-        writeToTerminal('MySQL is an SQL database language and cannot be executed safely inside a static browser page.', 'mainpage-term-info');
-        writeToTerminal('Use a MySQL-compatible backend/database connection to run these queries.', 'mainpage-term-info');
+        writeToTerminal(
+          'MySQL is an SQL database language and cannot be executed safely inside a static browser page.',
+          'mainpage-term-info',
+        );
+        writeToTerminal(
+          'Use a MySQL-compatible backend/database connection to run these queries.',
+          'mainpage-term-info',
+        );
       } else {
         runRemoteCode(currentLang, code);
       }
@@ -1929,7 +2509,11 @@ function runMainPageScript() {
     });
   }
 
-  codeEditorApp();
+  // The Code Editor is now a React component (src/apps/code-editor/CodeEditorApp.jsx)
+  // that talks to the
+  // backend. Running this older DOM-based version too made the two fight over the same
+  // elements and crash.
+  // codeEditorApp();
 
   /* ---------------------------------------------------------
      AI Chatbot app
@@ -1964,7 +2548,10 @@ function runMainPageScript() {
     // It receives data/props, performs the required work, and returns the result or UI.
     // Keeping this job in one function makes the code easier to follow during the PPT.
     function getApiKey() {
-      var config = (window.CAMPSPACE_OAUTH_CONFIG && window.CAMPSPACE_OAUTH_CONFIG.gemini) || {};
+      var config =
+        (window.CAMPSPACE_OAUTH_CONFIG &&
+          window.CAMPSPACE_OAUTH_CONFIG.gemini) ||
+        {};
       var key = config.apiKey || '';
       // Still the placeholder from oauth-config.js - treat that the
       // same as "no key configured" instead of sending it to Google.
@@ -2024,7 +2611,8 @@ function runMainPageScript() {
       if (history.length === 0) {
         var empty = document.createElement('p');
         empty.className = 'mainpage-aichat-empty';
-        empty.textContent = 'Ask anything \u2014 notes, homework help, code, ideas.';
+        empty.textContent =
+          'Ask anything \u2014 notes, homework help, code, ideas.';
         messagesEl.appendChild(empty);
         return;
       }
@@ -2072,8 +2660,10 @@ function runMainPageScript() {
           codeTokens.push('<code>' + code + '</code>');
           return token;
         });
-        safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
-          '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        safe = safe.replace(
+          /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+          '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
+        );
         safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         safe = safe.replace(/__([^_]+)__/g, '<strong>$1</strong>');
         safe = safe.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em>$1</em>');
@@ -2106,9 +2696,15 @@ function runMainPageScript() {
             codeLanguage = line.trim().slice(3).trim();
             codeLines = [];
           } else {
-            htmlParts.push('<pre><code' +
-              (codeLanguage ? ' data-language="' + escapeHtml(codeLanguage) + '"' : '') +
-              '>' + escapeHtml(codeLines.join('\n')) + '</code></pre>');
+            htmlParts.push(
+              '<pre><code' +
+                (codeLanguage
+                  ? ' data-language="' + escapeHtml(codeLanguage) + '"'
+                  : '') +
+                '>' +
+                escapeHtml(codeLines.join('\n')) +
+                '</code></pre>',
+            );
             inCode = false;
             codeLanguage = '';
             codeLines = [];
@@ -2125,8 +2721,15 @@ function runMainPageScript() {
         if (heading) {
           flushParagraph();
           var level = heading[1].length;
-          htmlParts.push('<h' + level + '>' + inlineMarkdown(heading[2]) +
-            '</h' + level + '>');
+          htmlParts.push(
+            '<h' +
+              level +
+              '>' +
+              inlineMarkdown(heading[2]) +
+              '</h' +
+              level +
+              '>',
+          );
           continue;
         }
 
@@ -2140,14 +2743,19 @@ function runMainPageScript() {
         var numbered = line.match(/^\s*\d+\.\s+(.+)$/);
         if (numbered) {
           flushParagraph();
-          htmlParts.push('<ol><li>' + inlineMarkdown(numbered[1]) + '</li></ol>');
+          htmlParts.push(
+            '<ol><li>' + inlineMarkdown(numbered[1]) + '</li></ol>',
+          );
           continue;
         }
 
         if (/^\s*>\s?/.test(line)) {
           flushParagraph();
-          htmlParts.push('<blockquote>' +
-            inlineMarkdown(line.replace(/^\s*>\s?/, '')) + '</blockquote>');
+          htmlParts.push(
+            '<blockquote>' +
+              inlineMarkdown(line.replace(/^\s*>\s?/, '')) +
+              '</blockquote>',
+          );
           continue;
         }
 
@@ -2160,7 +2768,9 @@ function runMainPageScript() {
       }
 
       if (inCode) {
-        htmlParts.push('<pre><code>' + escapeHtml(codeLines.join('\n')) + '</code></pre>');
+        htmlParts.push(
+          '<pre><code>' + escapeHtml(codeLines.join('\n')) + '</code></pre>',
+        );
       }
       flushParagraph();
 
@@ -2173,7 +2783,8 @@ function runMainPageScript() {
     // Keeping this job in one function makes the code easier to follow during the PPT.
     function appendMessageEl(message) {
       var row = document.createElement('div');
-      row.className = 'mainpage-aichat-msg mainpage-aichat-msg--' + message.role;
+      row.className =
+        'mainpage-aichat-msg mainpage-aichat-msg--' + message.role;
 
       var meta = document.createElement('div');
       meta.className = 'mainpage-aichat-msg-meta';
@@ -2203,8 +2814,11 @@ function runMainPageScript() {
     // It receives data/props, performs the required work, and returns the result or UI.
     // Keeping this job in one function makes the code easier to follow during the PPT.
     function callGemini(apiKey, history, onDone) {
-      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-        GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(apiKey);
+      var url =
+        'https://generativelanguage.googleapis.com/v1beta/models/' +
+        GEMINI_MODEL +
+        ':generateContent?key=' +
+        encodeURIComponent(apiKey);
 
       // Gemini only wants "user" / "model" roles - our stored "error"
       // messages (if any slipped in) are left out of what we send.
@@ -2213,7 +2827,7 @@ function runMainPageScript() {
         if (history[i].role === 'user' || history[i].role === 'model') {
           contents.push({
             role: history[i].role,
-            parts: [{ text: history[i].text }]
+            parts: [{ text: history[i].text }],
           });
         }
       }
@@ -2221,7 +2835,7 @@ function runMainPageScript() {
       fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: contents })
+        body: JSON.stringify({ contents: contents }),
       })
         .then(function (response) {
           return response.json().then(function (data) {
@@ -2230,7 +2844,8 @@ function runMainPageScript() {
         })
         .then(function (result) {
           if (!result.ok) {
-            var errorMessage = (result.data && result.data.error && result.data.error.message) ||
+            var errorMessage =
+              (result.data && result.data.error && result.data.error.message) ||
               'The AI request failed. Check the API key in oauth-config.js.';
             onDone(null, errorMessage);
             return;
@@ -2238,7 +2853,12 @@ function runMainPageScript() {
 
           var candidates = result.data && result.data.candidates;
           var text = null;
-          if (candidates && candidates[0] && candidates[0].content && candidates[0].content.parts) {
+          if (
+            candidates &&
+            candidates[0] &&
+            candidates[0].content &&
+            candidates[0].content.parts
+          ) {
             var parts = candidates[0].content.parts;
             var combined = '';
             for (var p = 0; p < parts.length; p++) {
@@ -2250,14 +2870,20 @@ function runMainPageScript() {
           }
 
           if (!text) {
-            onDone(null, 'No response was returned. Try rephrasing your message.');
+            onDone(
+              null,
+              'No response was returned. Try rephrasing your message.',
+            );
             return;
           }
 
           onDone(text, null);
         })
         .catch(function () {
-          onDone(null, 'Couldn\u2019t reach the AI service. Check your internet connection and try again.');
+          onDone(
+            null,
+            'Couldn\u2019t reach the AI service. Check your internet connection and try again.',
+          );
         });
     }
 
@@ -2281,7 +2907,7 @@ function runMainPageScript() {
         history.push({ role: 'user', text: text });
         history.push({
           role: 'error',
-          text: 'Cami isn\u2019t set up yet — add the Gemini API key in oauth-config.js (gemini.apiKey).'
+          text: 'Cami isn\u2019t set up yet — add the Gemini API key in oauth-config.js (gemini.apiKey).',
         });
         saveHistory(history);
         input.value = '';
@@ -2296,7 +2922,8 @@ function runMainPageScript() {
       render();
 
       var thinkingRow = document.createElement('div');
-      thinkingRow.className = 'mainpage-aichat-msg mainpage-aichat-msg--model mainpage-aichat-msg--thinking';
+      thinkingRow.className =
+        'mainpage-aichat-msg mainpage-aichat-msg--model mainpage-aichat-msg--thinking';
       var thinkingBubble = document.createElement('div');
       thinkingBubble.className = 'mainpage-aichat-msg-bubble';
       thinkingBubble.textContent = 'Thinking\u2026';
@@ -2321,7 +2948,9 @@ function runMainPageScript() {
         }
 
         if (latestHistory.length > MAX_HISTORY) {
-          latestHistory = latestHistory.slice(latestHistory.length - MAX_HISTORY);
+          latestHistory = latestHistory.slice(
+            latestHistory.length - MAX_HISTORY,
+          );
         }
 
         saveHistory(latestHistory);
@@ -2362,6 +2991,7 @@ function runMainPageScript() {
     var messagesEl = document.getElementById('mainpage-chat-messages');
     var input = document.getElementById('mainpage-chat-input');
     var sendBtn = document.getElementById('mainpage-chat-send');
+    var locSelect = document.getElementById('mainpage-chat-location');
 
     if (!messagesEl || !input || !sendBtn) {
       return;
@@ -2370,6 +3000,7 @@ function runMainPageScript() {
     var CHAT_STORAGE_KEY = 'campspace-chat-messages';
     var MAX_MESSAGES = 200;
     var myName = displayNameForThisBrowser();
+    var getLocation = bindLocationSelect(locSelect, 'campus-chat');
 
     // BEGINNER: getMessages()
     // Main job: perform one focused task for this file.
@@ -2429,7 +3060,8 @@ function runMainPageScript() {
       if (messages.length === 0) {
         var empty = document.createElement('p');
         empty.className = 'mainpage-chat-empty';
-        empty.textContent = 'No notes yet \u2014 be the first to share something.';
+        empty.textContent =
+          'No notes yet \u2014 be the first to share something.';
         messagesEl.appendChild(empty);
         return;
       }
@@ -2439,11 +3071,18 @@ function runMainPageScript() {
         var isOwn = message.author === myName;
 
         var row = document.createElement('div');
-        row.className = 'mainpage-chat-msg ' + (isOwn ? 'mainpage-chat-msg--own' : 'mainpage-chat-msg--other');
+        row.className =
+          'mainpage-chat-msg ' +
+          (isOwn ? 'mainpage-chat-msg--own' : 'mainpage-chat-msg--other');
 
         var meta = document.createElement('div');
         meta.className = 'mainpage-chat-msg-meta';
-        meta.textContent = (isOwn ? 'You' : message.author) + ' \u00b7 ' + formatTime(message.ts);
+        var timeLabel = message.ts
+          ? formatTime(message.ts)
+          : message.createdAt || '';
+        meta.textContent =
+          (isOwn ? 'You' : message.author) +
+          (timeLabel ? ' \u00b7 ' + timeLabel : '');
 
         var bubble = document.createElement('div');
         bubble.className = 'mainpage-chat-msg-bubble';
@@ -2467,12 +3106,14 @@ function runMainPageScript() {
         return;
       }
 
+      var chosenLocation = getLocation();
       var messages = getMessages();
       messages.push({
         id: Date.now() + '-' + Math.random().toString(36).slice(2),
         author: myName,
         text: text,
-        ts: Date.now()
+        storageLocation: chosenLocation,
+        ts: Date.now(),
       });
 
       if (messages.length > MAX_MESSAGES) {
@@ -2482,6 +3123,27 @@ function runMainPageScript() {
       saveMessages(messages);
       input.value = '';
       render();
+
+      apiRequest('/api/campus-chat', 'POST', {
+        author: myName,
+        text: text,
+        storageLocation: chosenLocation,
+      })
+        .then(function () {
+          loadFromDb();
+        })
+        .catch(function () {});
+    }
+
+    function loadFromDb() {
+      apiRequest('/api/campus-chat', 'GET')
+        .then(function (list) {
+          if (Array.isArray(list)) {
+            saveMessages(list);
+            render();
+          }
+        })
+        .catch(function () {});
     }
 
     sendBtn.addEventListener('click', sendMessage);
@@ -2492,16 +3154,20 @@ function runMainPageScript() {
       }
     });
 
-    // Fires in every OTHER tab whenever one tab writes to
-    // localStorage - this is what makes the chat feel "live"
-    // across tabs without any server.
-    window.addEventListener('storage', function (event) {
+    function onChatStorage(event) {
       if (event.key === CHAT_STORAGE_KEY) {
         render();
       }
+    }
+    window.addEventListener('storage', onChatStorage);
+    var chatPollTimer = setInterval(loadFromDb, 4000);
+    registerCleanup(function () {
+      window.removeEventListener('storage', onChatStorage);
+      clearInterval(chatPollTimer);
     });
 
     render();
+    loadFromDb();
   }
 
   /* Shared by Chat + Class Session: a stable display name for
@@ -2568,7 +3234,9 @@ function runMainPageScript() {
     var joinBtn = document.getElementById('mainpage-session-join-btn');
     var idleNote = document.getElementById('mainpage-session-idle-note');
     var codeDisplay = document.getElementById('mainpage-session-code-display');
-    var joinedCodeDisplay = document.getElementById('mainpage-session-joined-code-display');
+    var joinedCodeDisplay = document.getElementById(
+      'mainpage-session-joined-code-display',
+    );
     var rosterEl = document.getElementById('mainpage-session-roster');
     var endBtn = document.getElementById('mainpage-session-end-btn');
     var leaveBtn = document.getElementById('mainpage-session-leave-btn');
@@ -2596,7 +3264,7 @@ function runMainPageScript() {
       code: 'Code Editor',
       aichat: 'AI Chatbot',
       chat: 'Campus Chat',
-      session: 'Class Session'
+      session: 'Class Session',
     };
 
     // BEGINNER: getActiveSession()
@@ -2724,7 +3392,8 @@ function runMainPageScript() {
         id = null;
       }
       if (!id) {
-        id = 'student-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+        id =
+          'student-' + Date.now() + '-' + Math.random().toString(36).slice(2);
         try {
           localStorage.setItem(STUDENT_ID_KEY, id);
         } catch (err) {
@@ -2760,7 +3429,9 @@ function runMainPageScript() {
     // Keeping this job in one function makes the code easier to follow during the PPT.
     function setIdleNote(text, kind) {
       idleNote.textContent = text || '';
-      idleNote.className = 'mainpage-session-note' + (kind ? ' mainpage-session-note--' + kind : '');
+      idleNote.className =
+        'mainpage-session-note' +
+        (kind ? ' mainpage-session-note--' + kind : '');
     }
 
     function renderRoster() {
@@ -2779,7 +3450,7 @@ function runMainPageScript() {
       var now = Date.now();
       for (var i = 0; i < studentIds.length; i++) {
         var entry = roster[studentIds[i]];
-        var isOffline = (now - entry.lastSeenAt) > OFFLINE_AFTER_MS;
+        var isOffline = now - entry.lastSeenAt > OFFLINE_AFTER_MS;
 
         var row = document.createElement('div');
         row.className = 'mainpage-session-student-row';
@@ -2789,8 +3460,12 @@ function runMainPageScript() {
         nameEl.textContent = entry.name;
 
         var appEl = document.createElement('span');
-        appEl.className = 'mainpage-session-student-app' + (isOffline ? ' mainpage-session-student-stale' : '');
-        appEl.textContent = isOffline ? 'Offline' : (appDisplayNames[entry.app] || entry.app);
+        appEl.className =
+          'mainpage-session-student-app' +
+          (isOffline ? ' mainpage-session-student-stale' : '');
+        appEl.textContent = isOffline
+          ? 'Offline'
+          : appDisplayNames[entry.app] || entry.app;
 
         row.appendChild(nameEl);
         row.appendChild(appEl);
@@ -2802,71 +3477,139 @@ function runMainPageScript() {
     // Main job: perform one focused task for this file.
     // It receives data/props, performs the required work, and returns the result or UI.
     // Keeping this job in one function makes the code easier to follow during the PPT.
+    function renderRosterFromList(items) {
+      rosterEl.innerHTML = '';
+      if (!items || items.length === 0) {
+        var empty = document.createElement('p');
+        empty.className = 'mainpage-session-roster-empty';
+        empty.textContent = 'No students have joined yet.';
+        rosterEl.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        var entry = items[i];
+        var row = document.createElement('div');
+        row.className = 'mainpage-session-student-row';
+
+        var nameEl = document.createElement('span');
+        nameEl.className = 'mainpage-session-student-name';
+        nameEl.textContent = entry.name;
+
+        var appEl = document.createElement('span');
+        appEl.className =
+          'mainpage-session-student-app' +
+          (entry.offline ? ' mainpage-session-student-stale' : '');
+        appEl.textContent = entry.offline
+          ? 'Offline'
+          : appDisplayNames[entry.app] || entry.app;
+
+        row.appendChild(nameEl);
+        row.appendChild(appEl);
+        rosterEl.appendChild(row);
+      }
+    }
+
     function startTeacherWatch() {
       clearInterval(rosterWatchTimer);
-      // Re-render on a timer too (not just on storage events) so a
-      // student whose tab just closed silently still flips to
-      // "Offline" for the teacher after a few seconds.
-      rosterWatchTimer = setInterval(renderRoster, 4000);
+      function refreshRoster() {
+        var myCode = getMyCode();
+        if (!myCode) {
+          renderRoster();
+          return;
+        }
+        apiRequest('/api/class-sessions/' + encodeURIComponent(myCode), 'GET')
+          .then(function (data) {
+            if (data && Array.isArray(data.roster)) {
+              renderRosterFromList(data.roster);
+            }
+          })
+          .catch(function () {
+            renderRoster();
+          });
+      }
+      refreshRoster();
+      rosterWatchTimer = setInterval(refreshRoster, 4000);
     }
 
     function startSession() {
       var code = generateSessionCode();
-      setActiveSession({ code: code, teacherName: displayNameForThisBrowser(), startedAt: Date.now() });
+      setActiveSession({
+        code: code,
+        teacherName: displayNameForThisBrowser(),
+        startedAt: Date.now(),
+      });
       setRoster({});
       setMyRoleAndCode('teacher', code);
 
       codeDisplay.textContent = code;
       showPanel(teacherPanel);
       renderRoster();
+      apiRequest('/api/class-sessions/start', 'POST', {
+        code: code,
+        teacherName: displayNameForThisBrowser(),
+      }).catch(function () {});
       startTeacherWatch();
     }
 
-    // BEGINNER: endSession()
-    // Main job: perform one focused task for this file.
-    // It receives data/props, performs the required work, and returns the result or UI.
-    // Keeping this job in one function makes the code easier to follow during the PPT.
     function endSession() {
+      var code = getMyCode();
       clearActiveSession();
       setRoster({});
       clearMyRoleAndCode();
       clearInterval(rosterWatchTimer);
       showPanel(idlePanel);
       setIdleNote('', null);
+      if (code) {
+        apiRequest('/api/class-sessions/end', 'POST', { code: code }).catch(
+          function () {},
+        );
+      }
     }
 
     function sendHeartbeat() {
-      var activeSession = getActiveSession();
       var myCode = getMyCode();
+      if (!myCode) return;
 
-      if (!activeSession || activeSession.code !== myCode) {
-        leaveBecauseSessionEnded();
-        return;
-      }
-
-      var roster = getRoster();
-      var studentId = getStudentId();
-      var existingEntry = roster[studentId];
-
-      roster[studentId] = {
-        name: displayNameForThisBrowser(),
-        app: frontmostApp,
-        joinedAt: existingEntry ? existingEntry.joinedAt : Date.now(),
-        lastSeenAt: Date.now()
-      };
-
-      setRoster(roster);
+      apiRequest('/api/class-sessions/join', 'POST', {
+        code: myCode,
+        studentId: getStudentId(),
+        studentName: displayNameForThisBrowser(),
+        activeApp: frontmostApp,
+      }).catch(function () {
+        var activeSession = getActiveSession();
+        if (!activeSession || activeSession.code !== myCode) {
+          leaveBecauseSessionEnded();
+          return;
+        }
+        var roster = getRoster();
+        var studentId = getStudentId();
+        var existingEntry = roster[studentId];
+        roster[studentId] = {
+          name: displayNameForThisBrowser(),
+          app: frontmostApp,
+          joinedAt: existingEntry ? existingEntry.joinedAt : Date.now(),
+          lastSeenAt: Date.now(),
+        };
+        setRoster(roster);
+      });
     }
 
-    // BEGINNER: leaveBecauseSessionEnded()
-    // Main job: perform one focused task for this file.
-    // It receives data/props, performs the required work, and returns the result or UI.
-    // Keeping this job in one function makes the code easier to follow during the PPT.
     function leaveBecauseSessionEnded() {
       clearInterval(heartbeatTimer);
       clearMyRoleAndCode();
       showPanel(idlePanel);
       setIdleNote('The session you were in has ended.', 'error');
+    }
+
+    function finishJoin(code) {
+      setMyRoleAndCode('student', code);
+      joinedCodeDisplay.textContent = code;
+      showPanel(studentPanel);
+      codeInput.value = '';
+      setIdleNote('', null);
+      clearInterval(heartbeatTimer);
+      sendHeartbeat();
+      heartbeatTimer = setInterval(sendHeartbeat, 4000);
     }
 
     function joinSession() {
@@ -2877,28 +3620,30 @@ function runMainPageScript() {
         return;
       }
 
-      var activeSession = getActiveSession();
-      if (!activeSession || activeSession.code !== code) {
-        setIdleNote('No active session with that code.', 'error');
-        return;
-      }
-
-      setMyRoleAndCode('student', code);
-      joinedCodeDisplay.textContent = code;
-      showPanel(studentPanel);
-      codeInput.value = '';
-      setIdleNote('', null);
-
-      clearInterval(heartbeatTimer);
-      sendHeartbeat();
-      heartbeatTimer = setInterval(sendHeartbeat, 4000);
+      apiRequest('/api/class-sessions/join', 'POST', {
+        code: code,
+        studentId: getStudentId(),
+        studentName: displayNameForThisBrowser(),
+        activeApp: frontmostApp,
+      })
+        .then(function () {
+          finishJoin(code);
+        })
+        .catch(function (err) {
+          var activeSession = getActiveSession();
+          if (activeSession && activeSession.code === code) {
+            finishJoin(code);
+          } else {
+            setIdleNote(
+              (err && err.message) || 'No active session with that code.',
+              'error',
+            );
+          }
+        });
     }
 
-    // BEGINNER: leaveSession()
-    // Main job: perform one focused task for this file.
-    // It receives data/props, performs the required work, and returns the result or UI.
-    // Keeping this job in one function makes the code easier to follow during the PPT.
     function leaveSession() {
+      var code = getMyCode();
       var roster = getRoster();
       delete roster[getStudentId()];
       setRoster(roster);
@@ -2907,6 +3652,12 @@ function runMainPageScript() {
       clearMyRoleAndCode();
       showPanel(idlePanel);
       setIdleNote('', null);
+      if (code) {
+        apiRequest('/api/class-sessions/leave', 'POST', {
+          code: code,
+          studentId: getStudentId(),
+        }).catch(function () {});
+      }
     }
 
     startBtn.addEventListener('click', startSession);
@@ -2920,21 +3671,32 @@ function runMainPageScript() {
     endBtn.addEventListener('click', endSession);
     leaveBtn.addEventListener('click', leaveSession);
 
-    window.addEventListener('storage', function (event) {
+    function onSessionStorage(event) {
       if (event.key === ROSTER_STORAGE_KEY && getMyRole() === 'teacher') {
         renderRoster();
       }
-      if (event.key === SESSION_STORAGE_KEY && getMyRole() === 'student' && !event.newValue) {
+      if (
+        event.key === SESSION_STORAGE_KEY &&
+        getMyRole() === 'student' &&
+        !event.newValue
+      ) {
         leaveBecauseSessionEnded();
       }
-    });
-
-    window.addEventListener('beforeunload', function () {
+    }
+    function onSessionBeforeUnload() {
       if (getMyRole() === 'student') {
         var roster = getRoster();
         delete roster[getStudentId()];
         setRoster(roster);
       }
+    }
+    window.addEventListener('storage', onSessionStorage);
+    window.addEventListener('beforeunload', onSessionBeforeUnload);
+    registerCleanup(function () {
+      window.removeEventListener('storage', onSessionStorage);
+      window.removeEventListener('beforeunload', onSessionBeforeUnload);
+      clearInterval(heartbeatTimer);
+      clearInterval(rosterWatchTimer);
     });
 
     // Reconnect this tab to whatever role/session it already had
@@ -2949,7 +3711,11 @@ function runMainPageScript() {
         showPanel(teacherPanel);
         renderRoster();
         startTeacherWatch();
-      } else if (role === 'student' && activeSession && activeSession.code === code) {
+      } else if (
+        role === 'student' &&
+        activeSession &&
+        activeSession.code === code
+      ) {
         joinedCodeDisplay.textContent = code;
         showPanel(studentPanel);
         clearInterval(heartbeatTimer);
@@ -2962,6 +3728,16 @@ function runMainPageScript() {
   }
 
   classSessionApp();
+
+  return function cleanupMainPageScript() {
+    for (var i = 0; i < cleanupTasks.length; i++) {
+      try {
+        cleanupTasks[i]();
+      } catch (err) {
+        // ignore cleanup errors
+      }
+    }
+  };
 }
 
 export { runMainPageScript };

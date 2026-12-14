@@ -1,0 +1,528 @@
+/*
+ * CampSpace "ClipDock" theme
+ * ---------------------------------------------------------------
+ * Pure-black surfaces, hairline borders, pill inputs, pastel app tiles,
+ * soft slide / shadow / hover motion. Loaded after workspace.css and
+ * scoped with `body.mainpage-body` so it wins without !important.
+ * It restyles the app windows (Calendar, Notepad, Calculator, Code, chats,
+ * Class Session, Chalkpad). Focus and Workspace keep their own styling.
+ */
+
+html,
+:root {
+  /* light (default) */
+  --cd-bg: #f5f5f7;
+  --cd-sidebar-bg: #ffffff;
+  --cd-surface: #ffffff;
+  --cd-surface-2: #f1f1f4;
+  --cd-border: #e6e6ea;
+  --cd-border-strong: #d4d4da;
+  --cd-text: #0d0d0f;
+  --cd-muted: #6e6e76;
+  --cd-dim-heading: #d9d9df;
+  --cd-hover: #f0f0f3;
+  --cd-active: #f3f3f6;
+  --cd-accent: #5b67f5;
+  --cd-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04), 0 18px 40px -22px rgba(0, 0, 0, 0.22);
+  --cd-shadow-hover:
+    0 2px 4px rgba(0, 0, 0, 0.05), 0 26px 50px -22px rgba(0, 0, 0, 0.3);
+
+  --mainpage-bg: var(--cd-bg);
+  --mainpage-text: var(--cd-text);
+  --mainpage-text-secondary: var(--cd-muted);
+  --mainpage-border: var(--cd-border);
+  --mainpage-border-strong: var(--cd-border-strong);
+  --mainpage-card: var(--cd-surface);
+  --mainpage-card-solid: var(--cd-surface);
+  --mainpage-primary: var(--cd-accent);
+  --mainpage-primary-dim: #4b57e4;
+  --mainpage-radius-lg: 22px;
+  --mainpage-blur: 0px;
+  --mainpage-shadow-window: var(--cd-shadow);
+  --mainpage-shadow-window-hover: var(--cd-shadow-hover);
+}
+
+html[data-theme="dark"] {
+  --cd-bg: #000000;
+  --cd-sidebar-bg: #0a0a0b;
+  --cd-surface: #0f0f10;
+  --cd-surface-2: #151517;
+  --cd-border: #232326;
+  --cd-border-strong: #38383d;
+  --cd-text: #ffffff;
+  --cd-muted: #8a8a90;
+  --cd-dim-heading: #1c1c1f;
+  --cd-hover: #151517;
+  --cd-active: #131315;
+  --cd-accent: #7b83ff;
+  --cd-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 22px 44px -24px rgba(0, 0, 0, 0.9);
+  --cd-shadow-hover:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 30px 56px -24px rgba(0, 0, 0, 1);
+  --mainpage-primary-dim: #6a72f0;
+  --mainpage-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --mainpage-bg: #000000;
+  --mainpage-text: #ffffff;
+  --mainpage-text-secondary: #8a8a90;
+  --mainpage-border: #232326;
+  --mainpage-border-strong: #38383d;
+  --mainpage-card: #0f0f10;
+  --mainpage-card-solid: #0f0f10;
+}
+
+html[data-theme] body.mainpage-body,
+html[data-theme] body {
+  background: var(--cd-bg);
+  color: var(--cd-text);
+  font-family:
+    "Inter",
+    "Manrope",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+html[data-theme] #root {
+  background: var(--cd-bg);
+}
+
+/* ---------------------------------------------------------------
+   Apps as standalone web pages
+   Each app route is a page: a big hero heading (icon tile, title,
+   one-line intro, page actions) followed by a content panel. No window
+   chrome, no card around the whole app.
+---------------------------------------------------------------- */
+html[data-theme] body .campspace-route-content {
+  min-height: calc(100vh - 56px);
+  background: var(--cd-bg);
+}
+html[data-theme] body .campspace-route-content > .mainpage-window {
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0 32px 80px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  animation: cd-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html[data-theme] body .campspace-route-content > .mainpage-window:hover {
+  border: 0;
+  box-shadow: none;
+}
+@keyframes cd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero */
+html[data-theme] body .mainpage-window-bar {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+  padding: 48px 0 26px;
+  border-bottom: 0;
+}
+html[data-theme] body .mainpage-window-title {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--cd-text);
+}
+html[data-theme] body .mainpage-window-title::before {
+  content: "";
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 17px;
+  background-color: var(--tile, #6f7bff);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 28px;
+  box-shadow: 0 10px 26px -10px var(--tile, #6f7bff);
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html[data-theme]
+  body
+  .mainpage-window-bar:hover
+  .mainpage-window-title::before {
+  transform: rotate(-6deg) scale(1.06);
+}
+html[data-theme] body .mainpage-window-bar::after {
+  content: var(--sub, "");
+  order: 5;
+  flex: 1 0 100%;
+  margin-top: -4px;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--cd-muted);
+}
+html[data-theme] body .mainpage-window--calendar {
+  --tile: #e58cbc;
+  --sub: "Plan classes, events and deadlines in one place.";
+}
+html[data-theme] body .mainpage-window--notepad {
+  --tile: #f2a06b;
+  --sub: "Jot down notes and save them to MySQL or a folder.";
+}
+html[data-theme] body .mainpage-window--calculator {
+  --tile: #a8a8b3;
+  --sub: "Quick everyday calculations.";
+}
+html[data-theme] body .mainpage-window--code {
+  --tile: #5fcfcb;
+  --sub: "Write, run and save code in your favourite language.";
+}
+html[data-theme] body .mainpage-window--aichat {
+  --tile: #6f7bff;
+  --sub: "Chat with Cami, your campus AI assistant.";
+}
+html[data-theme] body .mainpage-window--chat {
+  --tile: #f2a06b;
+  --sub: "Talk with your classmates in real time.";
+}
+html[data-theme] body .mainpage-window--session {
+  --tile: #a98bf0;
+  --sub: "Host or join a live class session.";
+}
+html[data-theme] body .mainpage-window--chalkpad {
+  --tile: #ff7a6b;
+  --sub: "Attendance, timetable and results at a glance.";
+}
+
+/* Content panel */
+html[data-theme] body .mainpage-window-body {
+  padding: 24px;
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+  border-radius: 24px;
+  box-shadow: var(--cd-shadow);
+  overflow: hidden;
+  transition:
+    border-color 240ms ease,
+    box-shadow 260ms ease;
+}
+html[data-theme] body .mainpage-window-body:hover {
+  border-color: var(--cd-border-strong);
+  box-shadow: var(--cd-shadow-hover);
+}
+html[data-theme] body .mainpage-code-body,
+html[data-theme] body .mainpage-chalkpad-body {
+  padding: 0 !important;
+}
+html[data-theme] body .mainpage-code-body {
+  height: min(560px, calc(100vh - 340px));
+  min-height: 380px;
+}
+html[data-theme] body .mainpage-aichat-body {
+  border: 1px solid var(--cd-border);
+  border-radius: 24px;
+}
+html[data-theme] body .mainpage-window--chalkpad {
+  min-width: 0;
+  max-height: none;
+}
+
+@media (max-width: 900px) {
+  html[data-theme] body .campspace-route-content > .mainpage-window {
+    padding: 0 16px 56px;
+  }
+  html[data-theme] body .mainpage-window-bar {
+    padding: 30px 0 18px;
+  }
+  html[data-theme] body .mainpage-window-title::before {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+    background-size: 22px;
+  }
+  html[data-theme] body .mainpage-window-bar::after {
+    font-size: 15px;
+  }
+}
+
+/* Buttons */
+html[data-theme] body .mainpage-window-action,
+html[data-theme] body .mainpage-cal-nav {
+  background: var(--cd-surface-2);
+  color: var(--cd-text);
+  border: 1px solid var(--cd-border);
+  border-radius: 999px;
+  font-weight: 600;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+html[data-theme] body .mainpage-window-action:hover,
+html[data-theme] body .mainpage-cal-nav:hover {
+  background: var(--cd-hover);
+  border-color: var(--cd-border-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.5);
+}
+html[data-theme] body .mainpage-window-action:active,
+html[data-theme] body .mainpage-cal-nav:active {
+  transform: scale(0.96);
+}
+
+/* Inputs: rounded, hairline, glow on focus */
+html[data-theme] body .mainpage-window input[type="text"],
+html[data-theme] body .mainpage-window input[type="time"],
+html[data-theme] body .mainpage-window input:not([type]),
+html[data-theme] body .mainpage-window select,
+html[data-theme] body .mainpage-window textarea,
+html[data-theme] body .mainpage-notepad-textarea,
+html[data-theme] body #mainpage-chat-input,
+html[data-theme] body #mainpage-session-code-input,
+html[data-theme] body .mainpage-storage-select,
+html[data-theme] body .mainpage-code-lang-select {
+  background: var(--cd-surface-2);
+  color: var(--cd-text);
+  border: 1px solid var(--cd-border);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+html[data-theme] body .mainpage-window input:focus,
+html[data-theme] body .mainpage-window select:focus,
+html[data-theme] body .mainpage-window textarea:focus,
+html[data-theme] body #mainpage-chat-input:focus,
+html[data-theme] body #mainpage-session-code-input:focus {
+  border-color: var(--cd-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-accent) 22%, transparent);
+  outline: none;
+}
+html[data-theme] body .mainpage-window ::placeholder {
+  color: var(--cd-muted);
+}
+
+/* Cards inside windows */
+html[data-theme] body .mainpage-stat,
+html[data-theme] body .mainpage-session-code-card,
+html[data-theme] body .mainpage-session-student-row,
+html[data-theme] body .mainpage-calc-display {
+  background: var(--cd-surface-2);
+  border: 1px solid var(--cd-border);
+  border-radius: 16px;
+}
+html[data-theme] body .mainpage-session-student-row {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+html[data-theme] body .mainpage-session-student-row:hover {
+  transform: translateX(3px);
+  border-color: var(--cd-border-strong);
+}
+
+/* Calendar */
+html[data-theme] body .mainpage-month-cell {
+  border-radius: 12px;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+html[data-theme] body .mainpage-month-cell:hover {
+  background: var(--cd-hover);
+  transform: translateY(-1px);
+}
+html[data-theme] body .mainpage-month-cell--selected {
+  background: var(--cd-accent);
+  color: #fff;
+}
+html[data-theme] body .mainpage-cal-event-row {
+  background: var(--cd-surface-2);
+  border: 1px solid var(--cd-border);
+  border-radius: 12px;
+}
+
+/* Calculator */
+html[data-theme] body .mainpage-calc-btn {
+  background: var(--cd-surface-2);
+  color: var(--cd-text);
+  border: 1px solid var(--cd-border);
+  border-radius: 16px;
+  transition:
+    background 150ms ease,
+    transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 150ms ease;
+}
+html[data-theme] body .mainpage-calc-btn:hover {
+  background: var(--cd-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.6);
+}
+html[data-theme] body .mainpage-calc-btn:active {
+  transform: scale(0.93);
+}
+html[data-theme] body .mainpage-calc-btn--fn,
+html[data-theme] body .mainpage-calc-btn--op {
+  color: var(--cd-accent);
+}
+html[data-theme] body .mainpage-calc-btn--equals {
+  background: var(--cd-accent);
+  color: #fff;
+  border-color: transparent;
+}
+html[data-theme] body .mainpage-calc-btn--equals:hover {
+  background: var(--mainpage-primary-dim);
+}
+
+/* Chats */
+html[data-theme] body .mainpage-chat-msg--own .mainpage-chat-msg-bubble {
+  background: var(--cd-accent);
+}
+html[data-theme] body .mainpage-chat-msg--other .mainpage-chat-msg-bubble {
+  background: var(--cd-surface-2);
+  border: 1px solid var(--cd-border);
+}
+html[data-theme] body #mainpage-chat-input {
+  border-radius: 999px;
+}
+html[data-theme] body #mainpage-chat-send {
+  background: var(--cd-accent);
+  transition: transform 160ms ease;
+}
+html[data-theme] body #mainpage-chat-send:hover {
+  transform: scale(1.08);
+}
+html[data-theme] body .mainpage-aichat-body {
+  background: var(--cd-surface-2);
+  border-radius: 0 0 22px 22px;
+}
+html[data-theme] body .mainpage-aichat-input-row {
+  border-radius: 999px;
+}
+html[data-theme] body .cami-chip {
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+html[data-theme] body .cami-chip:hover {
+  transform: translateY(-1px);
+}
+
+/* Code editor chrome */
+html[data-theme] body .mainpage-code-toolbar {
+  background: var(--cd-surface-2);
+  border-bottom: 1px solid var(--cd-border);
+}
+html[data-theme] body .mainpage-code-lang-select {
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+
+/* Scrollbars */
+html[data-theme] body * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cd-border-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body *,
+  html[data-theme] body *::before,
+  html[data-theme] body *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* window title icons */
+html[data-theme]
+  body
+  .mainpage-window--calendar
+  .mainpage-window-title::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x=%223%22 y=%224.5%22 width=%2218%22 height=%2216.5%22 rx=%222.5%22/%3E%3Cline x1=%223%22 y1=%2210%22 x2=%2221%22 y2=%2210%22/%3E%3Cline x1=%228%22 y1=%222.5%22 x2=%228%22 y2=%226.5%22/%3E%3Cline x1=%2216%22 y1=%222.5%22 x2=%2216%22 y2=%226.5%22/%3E%3C/svg%3E");
+}
+html[data-theme] body .mainpage-window--notepad .mainpage-window-title::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z%22/%3E%3Cpolyline points=%2214 3 14 8 19 8%22/%3E%3Cline x1=%229%22 y1=%2213%22 x2=%2215%22 y2=%2213%22/%3E%3C/svg%3E");
+}
+html[data-theme]
+  body
+  .mainpage-window--calculator
+  .mainpage-window-title::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x=%225%22 y=%222.5%22 width=%2214%22 height=%2219%22 rx=%222.5%22/%3E%3Crect x=%228%22 y=%225.5%22 width=%228%22 height=%223.5%22 rx=%221%22/%3E%3Cline x1=%229%22 y1=%2214%22 x2=%229.1%22 y2=%2214%22/%3E%3Cline x1=%2215%22 y1=%2214%22 x2=%2215.1%22 y2=%2214%22/%3E%3Cline x1=%229%22 y1=%2218%22 x2=%229.1%22 y2=%2218%22/%3E%3Cline x1=%2215%22 y1=%2218%22 x2=%2215.1%22 y2=%2218%22/%3E%3C/svg%3E");
+}
+html[data-theme] body .mainpage-window--code .mainpage-window-title::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points=%228 7 3 12 8 17%22/%3E%3Cpolyline points=%2216 7 21 12 16 17%22/%3E%3Cline x1=%2213.5%22 y1=%225%22 x2=%2210.5%22 y2=%2219%22/%3E%3C/svg%3E");
+}
+html[data-theme] body .mainpage-window--aichat .mainpage-window-title::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x=%224%22 y=%228%22 width=%2216%22 height=%2212%22 rx=%223%22/%3E%3Cline x1=%2212%22 y1=%224%22 x2=%2212%22 y2=%228%22/%3E%3Ccircle cx=%229%22 cy=%2214%22 r=%221.2%22/%3E%3Ccircle cx=%2215%22 cy=%2214%22 r=%221.2%22/%3E%3C/svg%3E");
+}
+html[data-theme] body .mainpage-window--chat .mainpage-window-title::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z%22/%3E%3C/svg%3E");
+}
+html[data-theme] body .mainpage-window--session .mainpage-window-title::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M3 5.5A2.5 2.5 0 0 1 5.5 3H11v17H5.5A2.5 2.5 0 0 0 3 22z%22/%3E%3Cpath d=%22M21 5.5A2.5 2.5 0 0 0 18.5 3H13v17h5.5A2.5 2.5 0 0 1 21 22z%22/%3E%3C/svg%3E");
+}
+html[data-theme]
+  body
+  .mainpage-window--chalkpad
+  .mainpage-window-title::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M17 3l4 4L8 20l-5 1 1-5z%22/%3E%3C/svg%3E");
+}
+
+/* Calendar: dot under days that have events */
+html[data-theme] body .mainpage-month-cell {
+  position: relative;
+}
+html[data-theme] body .mainpage-month-cell--has-event::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--cd-accent);
+}
+html[data-theme]
+  body
+  .mainpage-month-cell--selected.mainpage-month-cell--has-event::before {
+  background: #fff;
+}
+/* Chat bubbles */
+html[data-theme] body .mainpage-chat-msg-bubble {
+  border-radius: 18px;
+  padding: 9px 14px;
+  word-break: break-word;
+}
+html[data-theme] body .mainpage-session-roster-item {
+  background: var(--cd-surface-2);
+  border: 1px solid var(--cd-border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+html[data-theme] body .mainpage-session-roster-app {
+  color: var(--cd-muted);
+  font-size: 12.5px;
+  text-transform: capitalize;
+}

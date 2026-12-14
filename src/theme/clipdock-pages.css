@@ -1,0 +1,575 @@
+/*
+ * CampSpace ClipDock theme for the Focus (productivity) and Workspace pages.
+ * CSS only: no markup or logic changes. Every rule is prefixed with html[data-theme]
+ * so it wins over the page's own stylesheets, and uses the --cd-* tokens from clipdock.css.
+ */
+
+html[data-theme] .focus-layout,
+html[data-theme] .workspace-layout {
+  background: var(--cd-bg);
+  background-image: none;
+  color: var(--cd-text);
+}
+
+html[data-theme] .focus-main,
+html[data-theme] .workspace-main,
+html[data-theme] .focus-page,
+html[data-theme] .workspace-page {
+  background: transparent;
+}
+
+html[data-theme] .campspace-topbar,
+html[data-theme] .workspace-topbar {
+  background: color-mix(in srgb, var(--cd-bg) 88%, transparent);
+  border-bottom: 1px solid var(--cd-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding-left: 28px;
+}
+@media (max-width: 900px) {
+  html[data-theme] .campspace-topbar,
+  html[data-theme] .workspace-topbar {
+    padding-left: 64px;
+  }
+}
+
+html[data-theme] .focus-page .stat-card,
+html[data-theme] .focus-page .tasks-card,
+html[data-theme] .focus-page .timer-card,
+html[data-theme] .focus-page .sessions-card,
+html[data-theme] .focus-page .productivity-card,
+html[data-theme] .focus-page .insights-card,
+html[data-theme] .focus-page .quick-tools-card,
+html[data-theme] .focus-page .quick-tool,
+html[data-theme] .workspace-page .api-tasks-panel,
+html[data-theme] .workspace-page .github-explorer,
+html[data-theme] .workspace-loading {
+  --card-surface: var(--cd-surface);
+  --card-border: var(--cd-border);
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+  border-radius: 22px;
+  box-shadow: var(--cd-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-theme] .focus-page .stat-card:hover,
+html[data-theme] .focus-page .tasks-card:hover,
+html[data-theme] .focus-page .timer-card:hover,
+html[data-theme] .focus-page .sessions-card:hover,
+html[data-theme] .focus-page .productivity-card:hover,
+html[data-theme] .focus-page .insights-card:hover,
+html[data-theme] .focus-page .quick-tools-card:hover,
+html[data-theme] .focus-page .quick-tool:hover {
+  border-color: var(--cd-border-strong);
+  box-shadow: var(--cd-shadow-hover);
+}
+
+html[data-theme] .workspace-page .api-tasks-panel .api-tasks-heading,
+html[data-theme] .workspace-page .api-task-form,
+html[data-theme] .workspace-page .api-list-toolbar,
+html[data-theme] .workspace-page .api-list-mode-row,
+html[data-theme] .workspace-page .api-task-item,
+html[data-theme] .workspace-page .api-pagination,
+html[data-theme] .workspace-page .github-explorer__header,
+html[data-theme] .workspace-page .github-explorer__search,
+html[data-theme] .workspace-page .github-explorer__empty,
+html[data-theme] .workspace-page .github-profile-card,
+html[data-theme] .workspace-page .github-repo-card:nth-child(4n + 1),
+html[data-theme] .workspace-page .github-repo-card:nth-child(4n + 2),
+html[data-theme] .workspace-page .github-repo-card:nth-child(4n + 3),
+html[data-theme] .workspace-page .github-repo-card:nth-child(4n + 4),
+html[data-theme] .task-modal,
+html[data-theme] .task-menu,
+html[data-theme] .topbar-notifications-popover,
+html[data-theme] .timer-notice,
+html[data-theme] .focus-page .sessions-empty > div,
+html[data-theme] .task-form {
+  background: var(--cd-surface-2);
+  border-color: var(--cd-border);
+  box-shadow: none;
+}
+
+html[data-theme] .task-modal,
+html[data-theme] .task-menu,
+html[data-theme] .topbar-notifications-popover {
+  background: var(--cd-surface-2);
+  box-shadow: 0 24px 50px -14px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme] .focus-main-icon,
+html[data-theme] .workspace-main-icon {
+  background: var(--cd-surface-2);
+  border: 1px solid var(--cd-border);
+  box-shadow: var(--cd-shadow);
+  color: var(--cd-accent);
+}
+
+html[data-theme] .focus-header h1,
+html[data-theme] .workspace-header h1,
+html[data-theme] .focus-page .focus-header h1 {
+  color: var(--cd-text);
+}
+
+html[data-theme] .focus-header p,
+html[data-theme] .workspace-header p,
+html[data-theme] .focus-page .focus-header p {
+  color: var(--cd-muted);
+}
+
+html[data-theme] .custom-time input,
+html[data-theme] .custom-time input:disabled,
+html[data-theme] .edit-title-input,
+html[data-theme] .edit-type-select,
+html[data-theme] .focus-page .productivity-header select,
+html[data-theme] .task-control select,
+html[data-theme] .task-field input,
+html[data-theme] .task-field select,
+html[data-theme] .task-form input,
+html[data-theme] .task-form select,
+html[data-theme] .task-search input,
+html[data-theme] .timer-select select,
+html[data-theme] .timer-select select:disabled,
+html[data-theme] .workspace-page .api-tasks-panel .api-compact-field select,
+html[data-theme] .workspace-page .api-tasks-panel .api-edit-form input,
+html[data-theme] .workspace-page .api-tasks-panel .api-field input,
+html[data-theme] .workspace-page .api-tasks-panel .api-field select,
+html[data-theme] .workspace-page .api-tasks-panel .api-search-field input,
+html[data-theme] .workspace-page .github-explorer__search-field input {
+  background: var(--cd-surface);
+  color: var(--cd-text);
+  border: 1px solid var(--cd-border-strong);
+  border-radius: 12px;
+}
+
+html[data-theme] .custom-time input:focus,
+html[data-theme] .edit-title-input:focus,
+html[data-theme] .edit-type-select:focus,
+html[data-theme] .focus-page .productivity-header select:focus,
+html[data-theme] .task-control select:focus,
+html[data-theme] .task-field input:focus,
+html[data-theme] .task-field select:focus,
+html[data-theme] .task-form input:focus,
+html[data-theme] .task-form select:focus,
+html[data-theme] .task-search input:focus,
+html[data-theme] .timer-select select:focus,
+html[data-theme]
+  .workspace-page
+  .api-tasks-panel
+  .api-compact-field
+  select:focus,
+html[data-theme] .workspace-page .api-tasks-panel .api-edit-form input:focus,
+html[data-theme] .workspace-page .api-tasks-panel .api-field input:focus,
+html[data-theme] .workspace-page .api-tasks-panel .api-field select:focus,
+html[data-theme] .workspace-page .api-tasks-panel .api-search-field input:focus,
+html[data-theme] .workspace-page .github-explorer__search-field input:focus {
+  border-color: var(--cd-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-accent) 22%, transparent);
+  outline: none;
+}
+
+html[data-theme] .focus-page .task-filter,
+html[data-theme] .focus-page .timer-tab,
+html[data-theme] .edit-cancel-button,
+html[data-theme] .cancel-task,
+html[data-theme] .task-modal-cancel,
+html[data-theme] .task-modal-close,
+html[data-theme] .timer-reset,
+html[data-theme] .workspace-page .api-button-secondary,
+html[data-theme] .workspace-page .api-button-danger-quiet,
+html[data-theme] .workspace-page .api-mode-switch,
+html[data-theme] .workspace-page .api-results-count,
+html[data-theme] .workspace-page .github-profile-card__name-row a,
+html[data-theme] .workspace-page .github-repositories__header > span,
+html[data-theme] .workspace-page .api-tasks-eyebrow,
+html[data-theme] .workspace-page .github-explorer__eyebrow,
+html[data-theme] .stat-progress-track,
+html[data-theme] .timer-circle-inner,
+html[data-theme] .workspace-page .github-profile-card__stats div:nth-child(1),
+html[data-theme] .workspace-page .github-profile-card__stats div:nth-child(2),
+html[data-theme] .workspace-page .github-profile-card__stats div:nth-child(3) {
+  background: var(--cd-surface-2);
+  color: var(--cd-text);
+  border-color: var(--cd-border);
+}
+
+html[data-theme] .focus-page .task-filter.active,
+html[data-theme] .focus-page .timer-tab.active,
+html[data-theme]
+  .workspace-page
+  .api-tasks-panel
+  .api-mode-switch
+  button.is-active {
+  background: var(--cd-accent);
+  color: #fff;
+  border-color: transparent;
+}
+
+html[data-theme] .focus-page .task-row,
+html[data-theme] .focus-page .stat-card .stat-icon {
+  border-color: var(--cd-border);
+}
+
+html[data-theme="dark"] .focus-layout,
+html[data-theme="dark"] .workspace-layout {
+  --focus-ink: #ffffff;
+  --focus-muted: #9a9aa2;
+  --focus-subtle: #8a8a90;
+  --focus-line: #232326;
+  --focus-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.9);
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .focus-page h1,
+html[data-theme="dark"] .focus-page h2,
+html[data-theme="dark"] .focus-page h3,
+html[data-theme="dark"] .focus-page h4,
+html[data-theme="dark"] .focus-page strong,
+html[data-theme="dark"] .focus-page b,
+html[data-theme="dark"] .workspace-page h1,
+html[data-theme="dark"] .workspace-page h2,
+html[data-theme="dark"] .workspace-page h3,
+html[data-theme="dark"] .workspace-page h4,
+html[data-theme="dark"] .workspace-page strong,
+html[data-theme="dark"] .workspace-page b,
+html[data-theme="dark"] .task-modal h1,
+html[data-theme="dark"] .task-modal h2,
+html[data-theme="dark"] .task-modal h3,
+html[data-theme="dark"] .task-modal h4,
+html[data-theme="dark"] .task-modal strong,
+html[data-theme="dark"] .task-modal b,
+html[data-theme="dark"] .task-menu h1,
+html[data-theme="dark"] .task-menu h2,
+html[data-theme="dark"] .task-menu h3,
+html[data-theme="dark"] .task-menu h4,
+html[data-theme="dark"] .task-menu strong,
+html[data-theme="dark"] .task-menu b,
+html[data-theme="dark"] .topbar-notifications-popover h1,
+html[data-theme="dark"] .topbar-notifications-popover h2,
+html[data-theme="dark"] .topbar-notifications-popover h3,
+html[data-theme="dark"] .topbar-notifications-popover h4,
+html[data-theme="dark"] .topbar-notifications-popover strong,
+html[data-theme="dark"] .topbar-notifications-popover b,
+html[data-theme="dark"] .campspace-topbar h1,
+html[data-theme="dark"] .campspace-topbar h2,
+html[data-theme="dark"] .campspace-topbar h3,
+html[data-theme="dark"] .campspace-topbar h4,
+html[data-theme="dark"] .campspace-topbar strong,
+html[data-theme="dark"] .campspace-topbar b,
+html[data-theme="dark"] .workspace-topbar h1,
+html[data-theme="dark"] .workspace-topbar h2,
+html[data-theme="dark"] .workspace-topbar h3,
+html[data-theme="dark"] .workspace-topbar h4,
+html[data-theme="dark"] .workspace-topbar strong,
+html[data-theme="dark"] .workspace-topbar b {
+  color: var(--cd-text);
+}
+
+html[data-theme="dark"] .focus-page p,
+html[data-theme="dark"] .focus-page small,
+html[data-theme="dark"] .focus-page label,
+html[data-theme="dark"] .workspace-page p,
+html[data-theme="dark"] .workspace-page small,
+html[data-theme="dark"] .workspace-page label,
+html[data-theme="dark"] .task-modal p,
+html[data-theme="dark"] .task-modal small,
+html[data-theme="dark"] .task-modal label,
+html[data-theme="dark"] .task-menu p,
+html[data-theme="dark"] .task-menu small,
+html[data-theme="dark"] .task-menu label,
+html[data-theme="dark"] .topbar-notifications-popover p,
+html[data-theme="dark"] .topbar-notifications-popover small,
+html[data-theme="dark"] .topbar-notifications-popover label,
+html[data-theme="dark"] .workspace-page .api-tasks-subtitle,
+html[data-theme="dark"] .workspace-page .github-explorer__subtitle,
+html[data-theme="dark"] .workspace-page .api-task-info,
+html[data-theme="dark"] .workspace-page .api-field,
+html[data-theme="dark"] .workspace-page .api-compact-field,
+html[data-theme="dark"] .workspace-page .api-compact-field > span,
+html[data-theme="dark"] .workspace-page .api-mode-label,
+html[data-theme="dark"] .workspace-page .api-field small,
+html[data-theme="dark"] .workspace-page .github-profile-card__bio,
+html[data-theme="dark"] .workspace-page .github-profile-card__login,
+html[data-theme="dark"] .workspace-page .github-repo-card__description,
+html[data-theme="dark"] .workspace-page .github-explorer__empty p,
+html[data-theme="dark"] .workspace-page .github-repositories__header p,
+html[data-theme="dark"] .focus-page .task-name,
+html[data-theme="dark"] .focus-page .session-details strong,
+html[data-theme="dark"] .focus-page .stat-content p {
+  color: var(--cd-muted);
+}
+
+html[data-theme="dark"] .workspace-page .api-task-info,
+html[data-theme="dark"] .focus-page .task-name,
+html[data-theme="dark"] .focus-page .session-details strong,
+html[data-theme="dark"] .workspace-page .api-results-count,
+html[data-theme="dark"] .workspace-page .github-profile-card__stats strong {
+  color: var(--cd-text);
+}
+
+html[data-theme="dark"] .topbar-title,
+html[data-theme="dark"] .user-name,
+html[data-theme="dark"] .workspace-topbar__left h2,
+html[data-theme="dark"] .workspace-topbar__user-copy strong {
+  color: var(--cd-text);
+}
+
+html[data-theme="dark"] .topbar-date,
+html[data-theme="dark"] .user-role,
+html[data-theme="dark"] .workspace-topbar__left span,
+html[data-theme="dark"] .workspace-topbar__divider {
+  color: var(--cd-muted);
+}
+
+html[data-theme="dark"] .workspace-page .api-error,
+html[data-theme="dark"] .workspace-page .github-explorer__notice--error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .workspace-page .api-success,
+html[data-theme="dark"] .workspace-page .github-explorer__notice--info {
+  background: rgba(74, 222, 128, 0.1);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: #86efac;
+}
+
+html[data-theme="dark"] .workspace-page .api-task-item:hover,
+html[data-theme="dark"] .workspace-page .github-repo-card:hover,
+html[data-theme="dark"] .focus-page .task-row:hover {
+  background: var(--cd-hover);
+  border-color: var(--cd-border-strong);
+}
+
+html[data-theme="dark"] .focus-page .task-row {
+  background: var(--cd-surface-2);
+}
+
+html[data-theme] .focus-layout ::-webkit-scrollbar-thumb {
+  background: var(--cd-border-strong);
+}
+html[data-theme] .focus-layout {
+  scrollbar-color: var(--cd-border-strong) transparent;
+}
+
+/* Focus: friendlier loading / error screen (same markup, CSS only) */
+html[data-theme] .focus-route-loading {
+  flex-direction: column;
+  min-height: 100vh;
+  color: var(--cd-muted);
+  text-align: center;
+}
+html[data-theme] .focus-route-loading[role="alert"] {
+  margin: auto;
+  max-width: 460px;
+  min-height: 0 !important;
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+  border-radius: 22px;
+  box-shadow: var(--cd-shadow);
+  padding: 32px !important;
+  align-self: center;
+}
+html[data-theme] .focus-route-loading p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cd-text);
+}
+html[data-theme] .focus-route-loading button {
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cd-accent);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    filter 160ms ease;
+}
+html[data-theme] .focus-route-loading button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+/* Full workspace canvas for standalone tools only. Focus and Workspace keep their own layout. */
+html[data-theme] body.campspace-fullscreen-tool .campspace-route-content {
+  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+}
+html[data-theme]
+  body.campspace-fullscreen-tool
+  .campspace-route-content
+  > .mainpage-window {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  animation: none;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-window-bar {
+  display: flex !important;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 58px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--cd-border);
+}
+html[data-theme]
+  body.campspace-fullscreen-tool
+  .mainpage-window-bar:has(.mainpage-window-title:only-child) {
+  display: none !important;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-window-title {
+  display: none !important;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-window-body {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 24px;
+  font-size: 15px;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-window-body input,
+html[data-theme] body.campspace-fullscreen-tool .mainpage-window-body select,
+html[data-theme] body.campspace-fullscreen-tool .mainpage-window-body textarea,
+html[data-theme] body.campspace-fullscreen-tool .mainpage-window-body button,
+html[data-theme] body.campspace-fullscreen-tool .mainpage-window-body label {
+  font-size: 14px;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-chat-body {
+  height: 100%;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-aichat-body {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--cd-surface);
+  color: var(--cd-text);
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-chat-hint {
+  font-size: 15px;
+  padding: 15px 20px;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-chat-msg-meta {
+  font-size: 13px;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-chat-msg-bubble {
+  font-size: 15px;
+  padding: 10px 14px;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-chat-empty {
+  font-size: 15px;
+}
+html[data-theme] body.campspace-fullscreen-tool #mainpage-chat-input {
+  font-size: 16px;
+  min-height: 46px;
+  border-radius: 14px;
+}
+html[data-theme] body.campspace-fullscreen-tool #mainpage-chat-send {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-aichat-input-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--cd-border);
+  border-radius: 18px;
+  background: var(--cd-surface-2);
+}
+html[data-theme]
+  body.campspace-fullscreen-tool
+  .mainpage-aichat-input-row
+  input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--cd-border);
+  border-radius: 14px;
+  outline: none;
+  font-size: 16px;
+  color: var(--cd-text);
+  background: var(--cd-surface);
+}
+html[data-theme]
+  body.campspace-fullscreen-tool
+  .mainpage-aichat-input-row
+  button {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 0;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--cd-accent);
+  color: white;
+  cursor: pointer;
+}
+html[data-theme]
+  body.campspace-fullscreen-tool
+  .mainpage-aichat-input-row
+  button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+html[data-theme] body.campspace-fullscreen-tool .chat-load-older {
+  align-self: center;
+  border: 1px solid var(--cd-border);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: var(--cd-surface-2);
+  color: var(--cd-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+html[data-theme] body.campspace-fullscreen-tool .chat-load-older:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+html[data-theme] body.campspace-fullscreen-tool .campus-chat-status {
+  padding: 7px 18px;
+  color: var(--cd-muted);
+  font-size: 13px;
+}
+html[data-theme] body.campspace-fullscreen-tool .mainpage-storage-bar--chat {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 18px;
+}
+html[data-theme]
+  body.campspace-fullscreen-tool
+  .mainpage-storage-bar--chat
+  label {
+  font-size: 14px;
+}
+html[data-theme]
+  body.campspace-fullscreen-tool
+  .mainpage-storage-bar--chat
+  .mainpage-window-action {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+html[data-theme]
+  body.campspace-fullscreen-tool
+  .mainpage-aichat-input-row
+  input {
+  font-size: 16px;
+  color: var(--cd-text);
+}
