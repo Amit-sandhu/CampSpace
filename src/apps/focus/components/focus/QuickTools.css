@@ -12,7 +12,7 @@
 ========================================================= */
 
 .quick-tools-card {
-  min-height: 300px;
+  min-height: 190px;
   padding: 20px;
   background: rgba(255,255,255,0.87);
   border: 1px solid rgba(255,255,255,0.98);
@@ -107,6 +107,11 @@
 .quick-tool-icon.code {
   color: #7542db;
   background: #eee8ff;
+}
+
+.quick-tool-icon.workspace {
+  color: #405fce;
+  background: #e9edff;
 }
 
 .quick-tool-icon svg {

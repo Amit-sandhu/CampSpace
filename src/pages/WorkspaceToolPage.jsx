@@ -14,7 +14,7 @@
  */
 
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import WorkspacePage from './WorkspacePage.jsx';
 
 const WORKSPACE_TOOL_MAP = {
@@ -41,6 +41,17 @@ export default function WorkspaceToolPage() {
 
     return () => window.clearTimeout(timer);
   }, [tool]);
+
+  // FIX: /workspace/<unknown> used to render the dashboard on a bogus URL.
+  // Old bookmarks to /workspace/tools now open the dedicated full Workspace page.
+  if (tool === 'tools') {
+    return <Navigate to="/workspace" replace />;
+  }
+
+  // Only notes / calendar / code are legacy dashboard windows.
+  if (!WORKSPACE_TOOL_MAP[tool]) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return <WorkspacePage />;
 }

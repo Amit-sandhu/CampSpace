@@ -11,86 +11,14 @@
    ONLY FONT / VISIBILITY POLISH
    NO LOGIC CHANGES
 ========================================================= */
-.campspace-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 28px;
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(229, 231, 235, 0.8);
-  position: sticky;
-  top: 0;
-  z-index: 20;
+/* Topbar layout & theme are owned by components/layout/Topbar.css.
+   Keep Focus-specific dark-mode header readability here. */
+.mainpage-body--dark .focus-header h1 {
+  color: #f8fafc;
 }
 
-/* Left Section */
-.topbar-left {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.topbar-title {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #111827;
-  letter-spacing: -0.01em;
-}
-
-.topbar-date {
-  font-size: 0.875rem;
-  color: #6b7280;
-  font-weight: 400;
-}
-
-/* Right Section */
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.topbar-status-badge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background-color: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.2);
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #059669;
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #10b981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
-}
-
-.topbar-user-profile {
-  display: flex;
-  align-items: center;
-}
-
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.875rem;
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+.mainpage-body--dark .focus-header p {
+  color: #cbd5e1;
 }
 
 .focus-main {
@@ -468,30 +396,30 @@
 }
 
 .focus-page {
-  width: 1100px;
-  min-width: 1100px;
+  width: 1158px;
+  min-width: 1158px;
   padding: 28px 30px 60px;
   margin: 0 auto;
 }
 
 .focus-stats {
-  width: 1040px;
-  min-width: 1040px;
-  grid-template-columns: repeat(4, 248px) !important;
+  width: 1098px;
+  min-width: 1098px;
+  grid-template-columns: repeat(4, 261px) !important;
   gap: 16px;
 }
 
 .focus-main-grid {
-  width: 1040px;
-  min-width: 1040px;
-  grid-template-columns: 407px 286px 315px !important;
+  width: 1098px;
+  min-width: 1098px;
+  grid-template-columns: 390px 320px 352px !important;
   gap: 16px;
 }
 
 .focus-bottom-grid {
-  width: 1040px;
-  min-width: 1040px;
-  grid-template-columns: 430px 303px 275px !important;
+  width: 1098px;
+  min-width: 1098px;
+  grid-template-columns: 440px 315px 307px !important;
   gap: 16px;
 }
 
@@ -502,27 +430,27 @@
 /* Syllabus: responsive design + media queries + mobile-friendly layout. */
 @media (max-width: 1120px) {
   .focus-page {
-    width: 1100px;
-    min-width: 1100px;
+    width: 1158px;
+    min-width: 1158px;
     padding: 28px 30px 60px;
   }
 
   .focus-stats {
-    width: 1040px;
-    min-width: 1040px;
-    grid-template-columns: repeat(4, 248px) !important;
+    width: 1098px;
+    min-width: 1098px;
+    grid-template-columns: repeat(4, 261px) !important;
   }
 
   .focus-main-grid {
-    width: 1040px;
-    min-width: 1040px;
-    grid-template-columns: 407px 286px 315px !important;
+    width: 1098px;
+    min-width: 1098px;
+    grid-template-columns: 390px 320px 352px !important;
   }
 
   .focus-bottom-grid {
-    width: 1040px;
-    min-width: 1040px;
-    grid-template-columns: 430px 303px 275px !important;
+    width: 1098px;
+    min-width: 1098px;
+    grid-template-columns: 440px 315px 307px !important;
   }
 }
 
@@ -534,8 +462,19 @@
 
 @media (max-width: 600px) {
   .focus-page {
-    width: 1100px;
-    min-width: 1100px;
+    width: 1158px;
+    min-width: 1158px;
     padding: 28px 30px 60px;
   }
+}
+/* Loading / error screen shown while Focus tasks are fetched from MySQL */
+.focus-route-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #425d83;
+  font-size: 13px;
+  font-weight: 700;
 }

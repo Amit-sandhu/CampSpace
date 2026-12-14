@@ -1,7 +1,8 @@
 /*
  * BEGINNER GUIDE: src/lib/oauth.js
  * This file handles the Social login/OAuth browser helpers.
- * Syllabus topics visible here: Browser storage / JSON, DOM events / event handling, props / component composition.
+ * Syllabus topics visible here: Browser storage / JSON, DOM events / event handling,
+ * props / component composition.
  * The code below keeps the original behaviour; comments explain the main jobs.
  */
 
@@ -24,7 +25,6 @@ export function runOAuthScript() {
   var oauthConfig = window.CAMPSPACE_OAUTH_CONFIG || {};
   var googleConfig = oauthConfig.google || {};
   var clientId = googleConfig.clientId;
-
 
   /* -------------------------------------------------------------
      Check whether Client ID exists
@@ -50,7 +50,6 @@ export function runOAuthScript() {
     return false;
   }
 
-
   /* -------------------------------------------------------------
      Show message on login page
      ------------------------------------------------------------- */
@@ -60,6 +59,12 @@ export function runOAuthScript() {
   // It receives data/props, performs the required work, and returns the result or UI.
   // Keeping this job in one function makes the code easier to follow during the PPT.
   function showMessage(text, isError) {
+    // The React login page owns the message area; hand the text to it.
+    if (window.CampSpaceLoginMessage) {
+      window.CampSpaceLoginMessage(text, isError);
+      return;
+    }
+
     var messageEl = document.getElementById('login-message');
 
     if (!messageEl) {
@@ -81,7 +86,6 @@ export function runOAuthScript() {
     }
   }
 
-
   /* -------------------------------------------------------------
      Load Google Identity Services
      ------------------------------------------------------------- */
@@ -91,105 +95,65 @@ export function runOAuthScript() {
   // It receives data/props, performs the required work, and returns the result or UI.
   // Keeping this job in one function makes the code easier to follow during the PPT.
   function loadGoogleScript(onReady) {
-
     var src = 'https://accounts.google.com/gsi/client';
 
     /*
      * Google library already loaded
      */
-    if (
-      window.google &&
-      window.google.accounts &&
-      window.google.accounts.id
-    ) {
+    if (window.google && window.google.accounts && window.google.accounts.id) {
       onReady();
       return;
     }
 
-
     /*
      * Check if another script is already loading it
      */
-    var existingScript =
-      document.querySelector(
-        'script[data-campspace-google-oauth="true"]'
-      );
-
+    var existingScript = document.querySelector(
+      'script[data-campspace-google-oauth="true"]',
+    );
 
     if (existingScript) {
+      existingScript.addEventListener('load', onReady);
 
-      existingScript.addEventListener(
-        'load',
-        onReady
-      );
-
-      existingScript.addEventListener(
-        'error',
-        function () {
-          showMessage(
-            'Could not load Google Sign-In.',
-            true
-          );
-        }
-      );
+      existingScript.addEventListener('error', function () {
+        showMessage('Could not load Google Sign-In.', true);
+      });
 
       return;
     }
 
-
     /*
      * Create Google script
      */
-    var script =
-      document.createElement('script');
+    var script = document.createElement('script');
 
     script.src = src;
     script.async = true;
     script.defer = true;
 
-    script.setAttribute(
-      'data-campspace-google-oauth',
-      'true'
-    );
+    script.setAttribute('data-campspace-google-oauth', 'true');
 
-
-    script.addEventListener(
-      'load',
-      function () {
-
-        if (
-          window.google &&
-          window.google.accounts &&
-          window.google.accounts.id
-        ) {
-          onReady();
-        } else {
-          showMessage(
-            'Google Sign-In loaded incorrectly.',
-            true
-          );
-        }
-
+    script.addEventListener('load', function () {
+      if (
+        window.google &&
+        window.google.accounts &&
+        window.google.accounts.id
+      ) {
+        onReady();
+      } else {
+        showMessage('Google Sign-In loaded incorrectly.', true);
       }
-    );
+    });
 
-
-    script.addEventListener(
-      'error',
-      function () {
-
-        showMessage(
-          'Could not reach Google Sign-In. Check your internet connection.',
-          true
-        );
-
-      }
-    );
-
+    script.addEventListener('error', function () {
+      showMessage(
+        'Could not reach Google Sign-In. Check your internet connection.',
+        true,
+      );
+    });
 
     document.head.appendChild(script);
   }
-
 
   /* -------------------------------------------------------------
      Decode Google ID token
@@ -200,23 +164,16 @@ export function runOAuthScript() {
   // It receives data/props, performs the required work, and returns the result or UI.
   // Keeping this job in one function makes the code easier to follow during the PPT.
   function decodeJwt(token) {
-
     try {
-
       var parts = token.split('.');
 
       if (parts.length !== 3) {
         return null;
       }
 
-
       var base64Url = parts[1];
 
-      var base64 =
-        base64Url
-          .replace(/-/g, '+')
-          .replace(/_/g, '/');
-
+      var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
 
       /*
        * Add missing Base64 padding
@@ -225,40 +182,23 @@ export function runOAuthScript() {
         base64 += '=';
       }
 
-
-      var binary =
-        atob(base64);
-
+      var binary = atob(base64);
 
       var bytes = '';
 
       for (var i = 0; i < binary.length; i++) {
-
-        bytes +=
-          '%' +
-          ('00' + binary.charCodeAt(i).toString(16))
-            .slice(-2);
-
+        bytes += '%' + ('00' + binary.charCodeAt(i).toString(16)).slice(-2);
       }
 
-
-      var jsonPayload =
-        decodeURIComponent(bytes);
-
+      var jsonPayload = decodeURIComponent(bytes);
 
       return JSON.parse(jsonPayload);
-
     } catch (error) {
-
-      console.error(
-        'CampSpace Google OAuth: Could not decode token.',
-        error
-      );
+      console.error('CampSpace Google OAuth: Could not decode token.', error);
 
       return null;
     }
   }
-
 
   /* -------------------------------------------------------------
      Google login successful
@@ -269,109 +209,64 @@ export function runOAuthScript() {
   // It receives data/props, performs the required work, and returns the result or UI.
   // Keeping this job in one function makes the code easier to follow during the PPT.
   function handleGoogleCredential(response) {
-
-    if (
-      !response ||
-      !response.credential
-    ) {
-
-      showMessage(
-        'Google sign-in failed. Please try again.',
-        true
-      );
+    if (!response || !response.credential) {
+      showMessage('Google sign-in failed. Please try again.', true);
 
       return;
     }
-
 
     /*
      * Decode Google's ID token
      */
-    var profile =
-      decodeJwt(response.credential);
-
+    var profile = decodeJwt(response.credential);
 
     if (!profile) {
-
-      showMessage(
-        'Could not read your Google account information.',
-        true
-      );
+      showMessage('Could not read your Google account information.', true);
 
       return;
     }
-
 
     /*
      * Make sure an email was returned
      */
     if (!profile.email) {
-
-      showMessage(
-        'Google did not provide an email address.',
-        true
-      );
+      showMessage('Google did not provide an email address.', true);
 
       return;
     }
 
-
-    console.log(
-      'CampSpace Google profile:',
-      profile
-    );
-
+    console.log('CampSpace Google profile:', profile);
 
     /* -----------------------------------------------------------
        Create CampSpace user
        ----------------------------------------------------------- */
 
-    var email =
-      profile.email.toLowerCase();
+    var email = profile.email.toLowerCase();
 
-    var name =
-      profile.name ||
-      profile.given_name ||
-      'CampSpace User';
+    var name = profile.name || profile.given_name || 'CampSpace User';
 
-    var picture =
-      profile.picture || '';
+    var picture = profile.picture || '';
 
+    var users = window.CampSpaceAuth.getUsers();
 
-    var users =
-      window.CampSpaceAuth.getUsers();
-
-
-    var existingUser =
-      users[email] || {};
-
+    var existingUser = users[email] || {};
 
     var user = {
-
       email: email,
 
       name:
-        name ||
-        existingUser.name ||
-        window.CampSpaceAuth.nameFromEmail(email),
+        name || existingUser.name || window.CampSpaceAuth.nameFromEmail(email),
 
       /*
        * Google accounts don't use the CampSpace
        * local password.
        */
-      password:
-        existingUser.password || null,
+      password: existingUser.password || null,
 
-      picture:
-        picture ||
-        existingUser.picture ||
-        null,
+      picture: picture || existingUser.picture || null,
 
-      provider:
-        'google'
-
+      provider: 'google',
     };
-
 
     /*
      * Save / update user
@@ -380,12 +275,10 @@ export function runOAuthScript() {
 
     window.CampSpaceAuth.saveUsers(users);
 
-
     /*
      * Create CampSpace session
      */
     window.CampSpaceAuth.setSession(user);
-
 
     /*
      * Store Google credential for this browser session.
@@ -394,33 +287,18 @@ export function runOAuthScript() {
      * This is only being kept because this is currently
      * a client-side prototype.
      */
-    sessionStorage.setItem(
-      'campspace_google_credential',
-      response.credential
-    );
+    sessionStorage.setItem('campspace_google_credential', response.credential);
 
-
-    showMessage(
-      'Success — redirecting…',
-      false
-    );
-
+    showMessage('Success — redirecting…', false);
 
     /*
      * Redirect to the same dashboard used by
      * normal email/password login.
      */
-    window.setTimeout(
-      function () {
-
-        window.location.href =
-          '/?page=workspace';
-
-      },
-      350
-    );
+    window.setTimeout(function () {
+      window.location.href = '/?page=workspace';
+    }, 350);
   }
-
 
   /* -------------------------------------------------------------
      Initialize Google
@@ -431,129 +309,76 @@ export function runOAuthScript() {
   // It receives data/props, performs the required work, and returns the result or UI.
   // Keeping this job in one function makes the code easier to follow during the PPT.
   function initializeGoogleOAuth() {
-
     /*
      * Make sure Client ID exists
      */
     if (isPlaceholder(clientId)) {
-
-      console.error(
-        'CampSpace Google OAuth: Client ID is missing.'
-      );
+      console.error('CampSpace Google OAuth: Client ID is missing.');
 
       return;
     }
 
-
     /*
      * Find your existing CampSpace Google button
      */
-    var googleBtn =
-      document.getElementById(
-        'social-google-btn'
-      );
-
+    var googleBtn = document.getElementById('social-google-btn');
 
     if (!googleBtn) {
-
       /*
        * This is fine if we're not on the login page.
        */
       return;
     }
 
-
     /*
      * Load Google's library
      */
-    loadGoogleScript(
-      function () {
+    loadGoogleScript(function () {
+      /*
+       * Initialize Google Identity Services
+       */
+      google.accounts.id.initialize({
+        client_id: clientId,
+
+        callback: handleGoogleCredential,
+
+        auto_select: false,
+
+        cancel_on_tap_outside: true,
+      });
+
+      /*
+       * Connect Google's authentication to
+       * your existing CampSpace button.
+       */
+      googleBtn.addEventListener('click', function () {
+        showMessage('Opening Google sign-in…', false);
 
         /*
-         * Initialize Google Identity Services
+         * Open Google One Tap / account selector
          */
-        google.accounts.id.initialize({
-
-          client_id: clientId,
-
-          callback:
-            handleGoogleCredential,
-
-          auto_select: false,
-
-          cancel_on_tap_outside: true
-
-        });
-
-
-        /*
-         * Connect Google's authentication to
-         * your existing CampSpace button.
-         */
-        googleBtn.addEventListener(
-          'click',
-          function () {
-
-            showMessage(
-              'Opening Google sign-in…',
-              false
-            );
-
-
-            /*
-             * Open Google One Tap / account selector
-             */
-            google.accounts.id.prompt(
-              function (notification) {
-
-                /*
-                 * If Google cannot display the prompt,
-                 * give a useful message.
-                 */
-                if (
-                  notification.isNotDisplayed() ||
-                  notification.isSkippedMoment()
-                ) {
-
-                  console.log(
-                    'Google prompt was not displayed.'
-                  );
-
-                }
-
-              }
-            );
-
+        google.accounts.id.prompt(function (notification) {
+          /*
+           * If Google cannot display the prompt,
+           * give a useful message.
+           */
+          if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+            console.log('Google prompt was not displayed.');
           }
-        );
+        });
+      });
 
-
-        console.log(
-          'CampSpace: Google OAuth initialized successfully.'
-        );
-
-      }
-    );
+      console.log('CampSpace: Google OAuth initialized successfully.');
+    });
   }
-
 
   /* -------------------------------------------------------------
      Start OAuth after page is ready
      ------------------------------------------------------------- */
 
-  if (
-    document.readyState === 'loading'
-  ) {
-
-    document.addEventListener(
-      'DOMContentLoaded',
-      initializeGoogleOAuth
-    );
-
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeGoogleOAuth);
   } else {
-
     initializeGoogleOAuth();
-
   }
-
 }

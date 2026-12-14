@@ -240,3 +240,16 @@
   width: 19px;
   height: 19px;
 }
+
+/* Added for MySQL-backed Focus data */
+.timer-notice {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px solid #d9e8fb;
+  border-radius: 9px;
+  background: #f2f7ff;
+  color: #3e5f8b;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}

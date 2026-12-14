@@ -24,7 +24,11 @@ function CounterExample() {
 
   return (
     <section className="fee-card">
-      {/* Semantic section that groups related content into one feature area. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+      {/*
+         Semantic section that groups related content into one feature area. — FEE
+         topics: JSX + semantic HTML; className connects this structure to the CSS
+         styling.
+      */}
       <h2>Counter App</h2>
       <p>Count: {count}</p>
       <button type="button" onClick={increase}>
@@ -62,11 +66,19 @@ function TodoExample() {
 
   return (
     <section className="fee-card">
-      {/* Semantic section that groups related content into one feature area. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+      {/*
+         Semantic section that groups related content into one feature area. — FEE
+         topics: JSX + semantic HTML; className connects this structure to the CSS
+         styling.
+      */}
       <h2>Interactive To-Do</h2>
 
       <form onSubmit={addTodo}>
-        {/* Form that groups related user inputs and handles submission. — FEE topics: JSX + semantic HTML + forms/events; className connects this structure to the CSS styling. */}
+        {/*
+           Form that groups related user inputs and handles submission. — FEE topics:
+           JSX + semantic HTML + forms/events; className connects this structure to the
+           CSS styling.
+        */}
         <label htmlFor="fee-todo">Task</label>
         <input
           id="fee-todo"
@@ -119,11 +131,19 @@ function ControlledForm() {
 
   return (
     <section className="fee-card">
-      {/* Semantic section that groups related content into one feature area. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+      {/*
+         Semantic section that groups related content into one feature area. — FEE
+         topics: JSX + semantic HTML; className connects this structure to the CSS
+         styling.
+      */}
       <h2>Controlled Form</h2>
 
       <form onSubmit={submitForm}>
-        {/* Form that groups related user inputs and handles submission. — FEE topics: JSX + semantic HTML + forms/events; className connects this structure to the CSS styling. */}
+        {/*
+           Form that groups related user inputs and handles submission. — FEE topics:
+           JSX + semantic HTML + forms/events; className connects this structure to the
+           CSS styling.
+        */}
         <label htmlFor="fee-name">Name</label>
         <input
           id="fee-name"
@@ -154,9 +174,16 @@ function SyllabusHome() {
 
   return (
     <main className="fee-page">
-      {/* Main semantic container for the primary page content. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+      {/*
+         Main semantic container for the primary page content. — FEE topics: JSX +
+         semantic HTML; className connects this structure to the CSS styling.
+      */}
       <header className="fee-header">
-        {/* Semantic header that identifies the top part of this ui section. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+        {/*
+           Semantic header that identifies the top part of this ui section. — FEE
+           topics: JSX + semantic HTML; className connects this structure to the CSS
+           styling.
+        */}
         <p>CampSpace • FEE practice</p>
         <h1>Frontend Engineering Syllabus Lab</h1>
         <p>
@@ -166,7 +193,11 @@ function SyllabusHome() {
       </header>
 
       <nav className="fee-nav" aria-label="Syllabus examples">
-        {/* Navigation area containing links or controls for moving around the app. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+        {/*
+           Navigation area containing links or controls for moving around the app. — FEE
+           topics: JSX + semantic HTML; className connects this structure to the CSS
+           styling.
+        */}
         <Link to="counter">Counter</Link>
         <Link to="todo">To-Do</Link>
         <Link to="product">Product Card</Link>
@@ -174,7 +205,10 @@ function SyllabusHome() {
       </nav>
 
       <div className="fee-grid">
-        {/* Responsive grid that arranges the dashboard information cards. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+        {/*
+           Responsive grid that arranges the dashboard information cards. — FEE topics:
+           JSX + semantic HTML; className connects this structure to the CSS styling.
+        */}
         <CounterExample />
         <TodoExample />
         <ProductCard product={product} />
@@ -182,7 +216,11 @@ function SyllabusHome() {
       </div>
 
       <section className="fee-card">
-        {/* Semantic section that groups related content into one feature area. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+        {/*
+           Semantic section that groups related content into one feature area. — FEE
+           topics: JSX + semantic HTML; className connects this structure to the CSS
+           styling.
+        */}
         <h2>What this page demonstrates</h2>
         <ul>
           <li>React components, JSX, props and state</li>
@@ -207,9 +245,16 @@ function SyllabusTopic() {
 
   return (
     <section className="fee-page">
-      {/* Semantic section that groups related content into one feature area. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+      {/*
+         Semantic section that groups related content into one feature area. — FEE
+         topics: JSX + semantic HTML; className connects this structure to the CSS
+         styling.
+      */}
       <div className="fee-card">
-        {/* Content card that groups one related set of information. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+        {/*
+           Content card that groups one related set of information. — FEE topics: JSX +
+           semantic HTML; className connects this structure to the CSS styling.
+        */}
         <h1>Topic: {topic}</h1>
         <p>
           This page is rendered from the dynamic <code>:topic</code> route

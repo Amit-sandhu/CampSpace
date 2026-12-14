@@ -5,9 +5,10 @@
  * Syllabus topics are marked near the code that actually demonstrates them.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { getDateString } from './utils/dateHelpers';
+import { getFocusTasks } from './utils/focusApi';
 import FocusPage from './FocusPage.jsx';
 
 const DEMO_MODE = false;
@@ -19,21 +20,6 @@ const DEMO_DATE = new Date(2026, 8, 10, 10, 0, 0);
 // FEE topics: JavaScript functions, React components/JSX, and the feature-specific concepts used below.
 function getToday() {
   return DEMO_MODE ? DEMO_DATE : new Date();
-}
-
-function getInitialTasks() {
-  const saved = localStorage.getItem('campSpaceTasks');
-  if (saved) {
-    try { return JSON.parse(saved); } catch { return []; }
-  }
-
-  return [
-    { id: 1, title: 'Complete FEE project', type: 'Academic', completed: true },
-    { id: 2, title: 'Study DSA (2 hrs)', type: 'Study', completed: false },
-    { id: 3, title: 'Read research paper', type: 'Learning', completed: false },
-    { id: 4, title: 'Prepare PPT', type: 'Academic', completed: true },
-    { id: 5, title: 'Revise Java', type: 'Personal', completed: true }
-  ];
 }
 
 // BEGINNER: getInitialSessions()
@@ -109,8 +95,48 @@ export default function FocusApp() {
     };
   }, []);
 
-  const [tasks, setTasks] = useLocalStorage('campSpaceTasks', getInitialTasks);
+  // Focus tasks come from MySQL (GET /api/focus/tasks). Sessions are loaded by FocusPage.
+  const [tasks, setTasks] = useState([]);
+  const [tasksLoading, setTasksLoading] = useState(true);
+  const [tasksError, setTasksError] = useState('');
   const [sessions, setSessions] = useLocalStorage('campSpaceSessions', getInitialSessions);
+
+  async function loadTasks() {
+    setTasksLoading(true);
+    setTasksError('');
+    try {
+      setTasks(await getFocusTasks());
+    } catch (error) {
+      console.error('Unable to load Focus tasks:', error);
+      setTasksError(error.message || 'Unable to load tasks.');
+    } finally {
+      setTasksLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    // Start the first request after the first render (state is only set when the reply arrives).
+    getFocusTasks()
+      .then(setTasks)
+      .catch((error) => {
+        console.error('Unable to load Focus tasks:', error);
+        setTasksError(error.message || 'Unable to load tasks.');
+      })
+      .finally(() => setTasksLoading(false));
+  }, []);
+
+  if (tasksLoading) {
+    return <div className="focus-route-loading" role="status">Loading tasks from MySQL...</div>;
+  }
+
+  if (tasksError) {
+    return (
+      <div className="focus-route-loading" role="alert" style={{ padding: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px' }}>
+        <p>Unable to load Focus tasks: {tasksError}</p>
+        <button type="button" onClick={loadTasks}>Retry</button>
+      </div>
+    );
+  }
 
   return (
     <FocusPage

@@ -5,23 +5,26 @@
  * Rules are kept unchanged; comments explain the major layout/responsive sections.
  */
 
-* {
+.login-page-root * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     font-family: Inter, Arial, sans-serif;
 }
 
-body {
-    height: 100vh;
-    overflow: hidden;
+.login-page-root {
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    padding-right: 10%;
+    padding: 32px 40px;
     background: #dfe7f6;
 }
-.background-video {
+.login-page-root .background-video {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -29,50 +32,46 @@ body {
     object-fit: cover;
     object-position: left top;
     filter: brightness(1.08) contrast(.95) saturate(.92);
-    z-index: -3;
+    z-index: 0;
 }
 
-.overlay {
+.login-page-root .overlay {
     position: fixed;
     inset: 0;
     background: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
-    z-index: -2;
+    z-index: 0;
 }
 
-.brand {
-    position: absolute;
-    margin-top: -15px;
-    left: 15px;
-    top: 32px;
+.login-page-root .brand {
+    position: fixed;
+    left: 24px;
+    top: 24px;
+    z-index: 2;
 }
 
-.brand img {
+.login-page-root .brand img {
     height: 42px;
 }
 
-.login-card {
-    position: absolute;
-    top: 50%;
-    right: 40px;
-    transform: translateY(-50%);
-    margin-right:60rem;
+.login-page-root .login-card {
+    position: relative;
+    z-index: 2;
     width: 500px;
+    max-width: 100%;
     padding: 48px;
     border-radius: 38px;
     background: rgba(255, 255, 255, .24);
-    /* backdrop-filter: blur(30px) saturate(180%); */
-    /* -webkit-backdrop-filter: blur(30px) saturate(180%); */
-    /* border: 1.5px solid rgba(255, 255, 255, 0.62); */
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
     box-shadow:
         0 20px 80px rgba(0, 0, 0, .12),
         inset 0 1px rgba(255, 255, 255, .85),
         0 0 30px rgba(53, 48, 48, 0.12);
     overflow: hidden;
     margin-left: auto;
-    margin-right: 40px;
 }
 
-.glass-highlight {
+.login-page-root .glass-highlight {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -82,7 +81,7 @@ body {
         linear-gradient(130deg, rgba(255, 255, 255, .30), transparent 40%);
 }
 
-.logo {
+.login-page-root .logo {
     display: block;
     width: 120px;
     margin: 0 auto 8px;
@@ -90,7 +89,7 @@ body {
     z-index: 1;
 }
 
-h1 {
+.login-page-root h1 {
     font-size: 48px;
     text-align: center;
     margin-top: 8px;
@@ -99,7 +98,7 @@ h1 {
     z-index: 1;
 }
 
-.subtitle {
+.login-page-root .subtitle {
     text-align: center;
     margin: 10px 0 30px;
     color: #4d5b6c;
@@ -107,7 +106,7 @@ h1 {
     z-index: 1;
 }
 
-label {
+.login-page-root label {
     display: block;
     margin: 16px 0 8px;
     font-weight: 600;
@@ -238,16 +237,18 @@ label {
 }
 
 @media(max-width:900px) {
-    body {
+    .login-page-root {
         justify-content: center;
-        padding: 20px;
+        padding: 76px 20px 28px;
     }
 
-    .login-card {
+    .login-page-root .login-card {
         width: min(95vw, 500px);
+        margin: 0 auto;
+        padding: 36px 28px;
     }
 
-    .brand {
+    .login-page-root .brand {
         left: 20px;
         top: 20px;
     }

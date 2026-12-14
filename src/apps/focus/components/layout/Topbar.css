@@ -7,17 +7,19 @@
 
 .campspace-topbar {
   width: 100%;
-  height: 75px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 28px;
-  background-color: rgba(26, 28, 35, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 16px;
+  padding: 0 28px 0 72px;
+  background-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   position: sticky;
   top: 0;
+  left: 0;
   z-index: 100;
   box-sizing: border-box;
 }
@@ -26,63 +28,68 @@
 .topbar-left {
   display: flex;
   align-items: center;
-  margin: 60px;
+  gap: 12px;
+  margin: 0;
+  min-width: 0;
 }
 
 .topbar-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: #f3f4f6;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .topbar-divider {
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(15, 23, 42, 0.2);
   font-size: 0.875rem;
 }
 
 .topbar-date {
   font-size: 0.85rem;
-  color: #9ca3af;
-  font-weight: 400;
+  color: #64748b;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 /* Right Section */
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+  flex-shrink: 0;
 }
 
 .topbar-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.1);
   padding: 6px 14px;
   border-radius: 20px;
-  color: #9ca3af;
+  color: #64748b;
 }
 
 .topbar-search input {
   background: transparent;
   border: none;
   outline: none;
-  color: #f3f4f6;
+  color: #0f172a;
   font-size: 0.85rem;
   width: 160px;
 }
 
 .topbar-search input::placeholder {
-  color: #6b7280;
+  color: #64748b;
 }
 
 .topbar-icon-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #d1d5db;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  color: #334155;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -90,19 +97,20 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .topbar-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
 }
 
 .topbar-user-profile {
   display: flex;
   align-items: center;
   gap: 10px;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.1);
   padding: 4px 12px 4px 6px;
   border-radius: 24px;
   cursor: pointer;
@@ -112,13 +120,13 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .user-info {
@@ -130,10 +138,117 @@
 .user-name {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #f3f4f6;
+  color: #0f172a;
 }
 
 .user-role {
   font-size: 0.68rem;
+  color: #64748b;
+}
+
+/* Dark mode support when Focus mirrors CampSpace theme */
+.mainpage-body--dark .campspace-topbar {
+  background-color: rgba(18, 20, 26, 0.84);
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+.mainpage-body--dark .topbar-title,
+.mainpage-body--dark .user-name {
+  color: #f3f4f6;
+}
+
+.mainpage-body--dark .topbar-divider {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.mainpage-body--dark .topbar-date,
+.mainpage-body--dark .user-role {
   color: #9ca3af;
 }
+
+.mainpage-body--dark .topbar-search {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #9ca3af;
+}
+
+.mainpage-body--dark .topbar-search input {
+  color: #f3f4f6;
+}
+
+.mainpage-body--dark .topbar-search input::placeholder {
+  color: #9ca3af;
+}
+
+.mainpage-body--dark .topbar-icon-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #d1d5db;
+}
+
+.mainpage-body--dark .topbar-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.mainpage-body--dark .topbar-user-profile {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Focus-only notification summary opened by the topbar bell. */
+.topbar-notifications-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.topbar-notifications-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 250;
+  width: 260px;
+  max-width: calc(100vw - 32px);
+  padding: 15px 16px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+}
+
+.topbar-notifications-popover strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #10234d;
+  font-size: 13px;
+}
+
+.topbar-notifications-popover p {
+  margin: 5px 0 0;
+  color: #52627a;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .campspace-topbar {
+    padding: 0 14px 0 64px;
+  }
+  .topbar-divider,
+  .topbar-date,
+  .topbar-user-profile .user-info {
+    display: none;
+  }
+  .topbar-search input {
+    width: 110px;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar-notifications-popover {
+    right: -10px;
+  }
+}
+

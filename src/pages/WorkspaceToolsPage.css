@@ -1,0 +1,356 @@
+
+/* =========================================================
+   WORKSPACE PAGE
+   Match the Focus page background and keep each tool distinct.
+   All rules here are visual only; task and GitHub logic is unchanged.
+========================================================= */
+
+/*
+ * Workspace is a first-class CampSpace route, not a standalone microsite.
+ * It intentionally inherits the shared .focus-layout canvas background
+ * (dashboard_bg.png / dark_bg.png), scroll behaviour and sidebar shell.
+ * Do not set the `background` shorthand here: it would replace the shared
+ * background image and make this page look disconnected from Focus.
+ */
+.workspace-layout {
+  background-color: #111827;
+}
+
+.workspace-main {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  background: transparent;
+}
+
+.workspace-page {
+  min-width: 0;
+  background: transparent;
+  color: #10234f;
+}
+
+/* Workspace title uses the same size and hierarchy as Focus & Productivity. */
+.workspace-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 2px 0 0;
+  border: 0;
+}
+
+.workspace-main-icon {
+  flex: 0 0 70px;
+  background: radial-gradient(circle at 35% 30%, #f3f8ff, #e4edff 48%, #d5e5ff);
+  color: #2868ed;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.13);
+}
+
+.workspace-main-icon svg { width: 39px; height: 39px; stroke-width: 1.9; }
+.workspace-header h1 { margin: 0; color: #0c1a4b; font-size: clamp(32px, 3vw, 40px); font-weight: 850; line-height: 1.08; letter-spacing: -1.25px; }
+.workspace-header p { margin: 7px 0 0; color: #5775aa; font-size: 16px; font-weight: 500; line-height: 1.45; }
+.workspace-section { min-width: 0; margin: 0 0 26px; }
+
+.workspace-loading {
+  display: flex;
+  min-height: 140px;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  border: 1px solid #d6e5fa;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #edf5ff, #ffffff 55%, #f3f0ff);
+  box-shadow: 0 12px 28px rgba(35, 86, 160, 0.07);
+  color: #48648e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* TASK MANAGER — blue identity. */
+.workspace-page .api-tasks-panel {
+  --card-border: #cbdfff;
+  --card-surface: linear-gradient(145deg, #eaf3ff 0%, #ffffff 40%, #f4f8ff 100%);
+  --card-accent: linear-gradient(90deg, #2468f2, #31a5ff 58%, #8d7cf5);
+  margin: 0 0 28px;
+}
+
+.workspace-page .api-tasks-panel .api-tasks-heading {
+  margin: 0 0 17px;
+  padding: 18px 20px;
+  border: 1px solid #d1e2fc;
+  border-radius: 16px;
+  background: linear-gradient(118deg, #e3efff, #f3f7ff 58%, #f0efff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.workspace-page .api-tasks-eyebrow {
+  display: inline-flex;
+  margin: 0 0 8px;
+  padding: 5px 9px;
+  border: 1px solid #d5e4ff;
+  border-radius: 8px;
+  background: #edf4ff;
+  color: #245fdc;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.25px;
+}
+
+.workspace-page .api-tasks-heading h2 { color: #10234f; font-size: clamp(25px, 2.2vw, 30px); line-height: 1.18; letter-spacing: -0.65px; }
+.workspace-page .api-tasks-subtitle { color: #5d78a2; font-size: 13px; }
+.workspace-page .api-tasks-summary-row { min-height: 44px; margin: 0 0 14px; padding: 0 2px 13px; border: 0; border-bottom: 1px solid #dce8fa; }
+.workspace-page .api-results-count { min-height: 32px; padding: 6px 11px; border: 1px solid #d5e5ff; border-radius: 9px; background: linear-gradient(135deg, #e7f1ff, #f4f7ff); color: #2459b5; font-size: 13px; font-weight: 850; }
+
+/* Form, search filters and display mode each have their own surface. */
+.workspace-page .api-task-form {
+  padding: 18px;
+  margin-bottom: 17px;
+  border: 1px solid #ccdefa;
+  border-radius: 15px;
+  background: linear-gradient(120deg, #e7f1ff, #f4f8ff 58%, #edf7ff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+.workspace-page .api-field,
+.workspace-page .api-compact-field { color: #344f78; font-size: 12px; font-weight: 800; }
+.workspace-page .api-field > span,
+.workspace-page .api-compact-field > span { color: #344f78; }
+.workspace-page .api-field small { margin-top: 7px; color: #607ba3; font-size: 11px; }
+
+.workspace-page .api-tasks-panel .api-field input,
+.workspace-page .api-tasks-panel .api-field select,
+.workspace-page .api-tasks-panel .api-compact-field select,
+.workspace-page .api-tasks-panel .api-search-field input,
+.workspace-page .api-tasks-panel .api-edit-form input {
+  min-height: 44px;
+  border-color: #cbdcf7;
+  border-radius: 10px;
+  background: #fff;
+  color: #19345f;
+  font-size: 13px;
+}
+
+.workspace-page .api-list-toolbar {
+  gap: 12px;
+  margin: 17px 0 13px;
+  padding: 15px;
+  border: 1px solid #d9e3fa;
+  border-radius: 15px;
+  background: linear-gradient(115deg, #f0f5ff, #f8f8ff 58%, #f0f8ff);
+}
+
+.workspace-page .api-search-field input::placeholder { color: #8b9fbd; }
+.workspace-page .api-list-mode-row { gap: 13px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid #d5e3f8; border-radius: 13px; background: linear-gradient(110deg, #eaf2ff, #f3f1ff); }
+.workspace-page .api-mode-label { color: #425e89; font-size: 12px; font-weight: 850; }
+.workspace-page .api-mode-switch { border-color: #d5e2fa; background: rgba(255, 255, 255, 0.72); }
+.workspace-page .api-tasks-panel .api-mode-switch button { min-height: 34px; color: #526b91; font-size: 12px; }
+.workspace-page .api-tasks-panel .api-mode-switch button.is-active { background: #fff; color: #1f5be0; box-shadow: 0 3px 10px rgba(35, 87, 170, 0.13); }
+
+/* Task rows are separate cards instead of blending into one list. */
+.workspace-page .api-task-list { display: flex; flex-direction: column; gap: 9px; }
+.workspace-page .api-task-item { min-height: 66px; margin: 0; padding: 14px 16px; border: 1px solid #dce7f7; border-radius: 13px; background: linear-gradient(110deg, #fff, #fbfdff); box-shadow: 0 3px 10px rgba(36, 83, 145, 0.035); transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+.workspace-page .api-task-item:hover { border-color: #bfd4f6; box-shadow: 0 8px 18px rgba(36, 83, 145, 0.075); transform: translateY(-1px); }
+.workspace-page .api-task-info { color: #1d355d; font-size: 14px; line-height: 1.45; font-weight: 800; }
+.workspace-page .api-task-info input { width: 17px; height: 17px; accent-color: #286cf1; }
+.workspace-page .api-task-category,
+.workspace-page .api-task-status { min-height: 27px; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 850; }
+.workspace-page .api-category-study { background: #def7ed; color: #087b58; }
+.workspace-page .api-category-academic { background: #e5efff; color: #2365ce; }
+.workspace-page .api-category-learning { background: #f0e9ff; color: #7140d8; }
+.workspace-page .api-category-personal { background: #fff0dc; color: #a86100; }
+.workspace-page .api-task-status.is-pending { background: #fff5df; color: #946707; }
+.workspace-page .api-task-status.is-completed { background: #e6f7ec; color: #24784b; }
+.workspace-page .api-button { min-height: 40px; border-radius: 10px; font-size: 12px; }
+.workspace-page .api-button-primary { border-color: #2468f2; background: linear-gradient(135deg, #2867f2, #168df5); color: #fff; box-shadow: 0 7px 16px rgba(36, 104, 242, 0.17); }
+.workspace-page .api-button-secondary { border-color: #d3e1f6; background: #fff; color: #315580; }
+.workspace-page .api-button-danger-quiet { border-color: #f3d9dc; background: #fff8f8; color: #c34a57; }
+.workspace-page .api-pagination { margin-top: 13px; padding-top: 16px; border-top: 1px solid #dce7f7; color: #637b9e; font-size: 12px; }
+.workspace-page .api-pagination strong { color: #294a7d; }
+
+/* GITHUB EXPLORER — purple and teal identity, still in the same theme. */
+.workspace-page .github-explorer {
+  --card-border: #d9d6fa;
+  --card-surface: linear-gradient(145deg, #f0eeff 0%, #ffffff 42%, #ecf9f8 100%);
+  --card-accent: linear-gradient(90deg, #7956e9, #5596f5 55%, #43c5b1);
+  margin: 0 0 14px;
+}
+
+.workspace-page .github-explorer__header {
+  align-items: center;
+  margin: 0 0 17px;
+  padding: 18px 20px;
+  border: 1px solid #dcd8fb;
+  border-radius: 16px;
+  background: linear-gradient(118deg, #eae7ff, #f4f5ff 55%, #e8f9f6);
+}
+
+.workspace-page .github-explorer__eyebrow { display: inline-flex; margin: 0 0 8px; padding: 5px 9px; border: 1px solid #ddd8ff; border-radius: 8px; background: #f1efff; color: #6548cf; font-size: 10px; font-weight: 850; letter-spacing: 1.2px; }
+.workspace-page .github-explorer__header h2 { color: #182552; font-size: clamp(25px, 2.2vw, 30px); line-height: 1.18; letter-spacing: -0.65px; }
+.workspace-page .github-explorer__subtitle { color: #62769c; font-size: 13px; }
+.workspace-page .github-explorer__search { gap: 13px; margin: 0; padding: 17px; border: 1px solid #d9dafa; border-radius: 15px; background: linear-gradient(115deg, #eeeaff, #f5f7ff 55%, #eaf8f7); }
+.workspace-page .github-explorer__search-field { color: #3c4f7d; font-size: 12px; font-weight: 800; }
+.workspace-page .github-explorer__search-field input { min-height: 46px; border-color: #cfd8f5; border-radius: 10px; background: #fff; color: #1a3158; font-size: 13px; }
+.workspace-page .github-explorer__search > button,
+.workspace-page .github-explorer .github-repositories__more { min-height: 46px; padding: 0 20px; border: 1px solid #2868ed; border-radius: 10px; background: linear-gradient(135deg, #2868ed, #168df5); color: #fff; font-size: 13px; font-weight: 850; box-shadow: 0 7px 17px rgba(36, 104, 242, 0.17); }
+
+.workspace-page .github-explorer__empty { min-height: 190px; margin-top: 16px; padding: 25px 18px; border: 1px dashed #d3d5f6; border-radius: 15px; background: linear-gradient(135deg, #f0efff, #f8f9ff 58%, #eefaf8); }
+.workspace-page .github-explorer__empty-icon { width: 50px; height: 50px; border: 1px solid #d9d6fa; border-radius: 15px; background: linear-gradient(145deg, #e6e3ff, #f2f0ff); color: #6d54db; }
+.workspace-page .github-explorer__empty strong { color: #25345f; font-size: 14px; }
+.workspace-page .github-explorer__empty p { color: #6d7fa3; font-size: 12px; line-height: 1.6; }
+.workspace-page .github-profile-card { border-color: #d4daf6; border-radius: 16px; background: linear-gradient(125deg, #e9e7ff, #f9faff 52%, #eaf8f7); box-shadow: 0 9px 24px rgba(67, 75, 151, 0.08); }
+.workspace-page .github-profile-card__name-row h3 { color: #172653; font-size: 23px; }
+.workspace-page .github-profile-card__login { color: #6677a0; font-size: 14px; }
+.workspace-page .github-profile-card__bio { color: #40567e; font-size: 13px; }
+.workspace-page .github-profile-card__meta { color: #65789d; font-size: 11px; }
+.workspace-page .github-profile-card__stats div:nth-child(1) { border-color: #d5e3fb; background: #f0f6ff; }
+.workspace-page .github-profile-card__stats div:nth-child(2) { border-color: #d2eee4; background: #effbf6; }
+.workspace-page .github-profile-card__stats div:nth-child(3) { border-color: #e3ddfb; background: #f6f3ff; }
+.workspace-page .github-profile-card__stats strong { color: #1b2b59; font-size: 19px; }
+.workspace-page .github-profile-card__stats span { color: #687da1; font-size: 11px; }
+.workspace-page .github-repositories__header { align-items: center; margin: 23px 0 13px; }
+.workspace-page .github-repositories__header h3 { color: #1a2b57; font-size: 19px; }
+.workspace-page .github-repositories__header p { color: #687d9f; font-size: 12px; }
+.workspace-page .github-repositories__header > span { border: 1px solid #d9d8f8; background: #f0efff; color: #604bc4; font-size: 12px; }
+.workspace-page .github-repositories__grid { gap: 14px; }
+.workspace-page .github-repo-card { min-height: 132px; padding: 17px 18px; border-color: #dfe5f5; border-radius: 14px; box-shadow: 0 4px 13px rgba(56, 74, 133, 0.04); }
+.workspace-page .github-repo-card:nth-child(4n + 1) { border-left: 3px solid #6e9bfa; background: linear-gradient(120deg, #f0f6ff, #fff 72%); }
+.workspace-page .github-repo-card:nth-child(4n + 2) { border-left: 3px solid #51c5ae; background: linear-gradient(120deg, #effbf7, #fff 72%); }
+.workspace-page .github-repo-card:nth-child(4n + 3) { border-left: 3px solid #a18bea; background: linear-gradient(120deg, #f5f1ff, #fff 72%); }
+.workspace-page .github-repo-card:nth-child(4n + 4) { border-left: 3px solid #e8b064; background: linear-gradient(120deg, #fff8ed, #fff 72%); }
+.workspace-page .github-repo-card__title-row a { color: #245ed6; font-size: 14px; }
+.workspace-page .github-repo-card__description { color: #566e93; font-size: 12px; line-height: 1.6; }
+.workspace-page .github-repo-card__meta { color: #667c9e; font-size: 11px; }
+
+/* Hide developer-facing implementation labels from students. */
+.workspace-page .api-tasks-footer,
+.workspace-page .github-explorer__footer,
+.workspace-page .api-endpoint-label,
+.workspace-page .api-debounce-note,
+.workspace-page .github-explorer__hint,
+.workspace-page .api-status-pill,
+.workspace-page .github-explorer__api-label { display: none !important; }
+
+/* Visible keyboard focus for form controls and links. */
+.workspace-page input:focus-visible,
+.workspace-page select:focus-visible,
+.workspace-page button:focus-visible,
+.workspace-page a:focus-visible { outline: 3px solid rgba(48, 111, 235, 0.23); outline-offset: 2px; }
+
+@media (max-width: 850px) {
+  .workspace-header { margin-bottom: 19px; }
+  .workspace-main-icon { flex-basis: 58px; width: 58px; height: 58px; }
+  .workspace-main-icon svg { width: 33px; height: 33px; }
+}
+
+@media (max-width: 760px) {
+  .workspace-page .api-tasks-heading,
+  .workspace-page .github-explorer__header { align-items: stretch; flex-direction: column; gap: 12px; }
+  .workspace-page .github-explorer__search { grid-template-columns: minmax(0, 1fr); }
+  .workspace-page .github-explorer__search > button { width: 100%; }
+  .workspace-page .github-profile-card { grid-template-columns: 70px minmax(0, 1fr); gap: 14px; padding: 15px; }
+  .workspace-page .github-profile-card__avatar { width: 70px; height: 70px; border-radius: 18px; }
+  .workspace-page .github-profile-card__name-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .workspace-page .github-repositories__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .workspace-page { padding: 20px 14px 28px; }
+  .workspace-header { gap: 11px; }
+  .workspace-header h1 { font-size: 28px; letter-spacing: -0.7px; }
+  .workspace-header p { font-size: 13px; }
+  .workspace-main-icon { flex-basis: 50px; width: 50px; height: 50px; }
+  .workspace-main-icon svg { width: 29px; height: 29px; }
+  .workspace-page .api-tasks-panel,
+  .workspace-page .github-explorer { padding: 17px; border-radius: 18px; }
+  .workspace-page .api-task-form { grid-template-columns: minmax(0, 1fr); padding: 13px; }
+  .workspace-page .api-add-button { grid-column: auto; }
+  .workspace-page .api-list-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; padding: 12px; }
+  .workspace-page .api-search-field { grid-column: 1 / -1; }
+  .workspace-page .api-task-item { align-items: flex-start; }
+  .workspace-page .api-task-info { flex-basis: 100%; }
+  .workspace-page .api-task-actions { width: 100%; padding-left: 27px; }
+  .workspace-page .api-task-actions .api-button { flex: 1; }
+  .workspace-page .api-pagination { align-items: stretch; flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-page .api-task-item,
+  .workspace-page .github-repo-card,
+  .workspace-page button { transition-duration: 0.01ms !important; }
+}
+
+/* Full-page integration overrides: the original Focus canvas uses a fixed width.
+   Workspace uses a fluid, centered layout so both tools remain readable together. */
+.workspace-page {
+  box-sizing: border-box;
+  width: min(1220px, 100%);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 28px clamp(18px, 2.4vw, 34px) 64px;
+}
+
+.workspace-section {
+  width: 100%;
+}
+
+.workspace-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 28px 0 72px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.84);
+  color: #0f172a;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.workspace-topbar__left,
+.workspace-topbar__profile {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.workspace-topbar__left { gap: 12px; }
+.workspace-topbar__left h2 { margin: 0; font-size: 1.05rem; font-weight: 750; white-space: nowrap; }
+.workspace-topbar__divider { color: rgba(15, 23, 42, 0.2); }
+.workspace-topbar__left time { color: #64748b; font-size: 0.85rem; white-space: nowrap; }
+.workspace-topbar__profile { gap: 10px; padding: 4px 12px 4px 6px; border: 1px solid rgba(15, 23, 42, 0.1); border-radius: 24px; background: rgba(15, 23, 42, 0.05); }
+.workspace-topbar__avatar { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; font-size: 0.72rem; font-weight: 800; }
+.workspace-topbar__user-copy { display: flex; min-width: 0; flex-direction: column; line-height: 1.2; }
+.workspace-topbar__user-copy strong { overflow: hidden; color: #0f172a; font-size: 0.8rem; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-topbar__user-copy small { overflow: hidden; max-width: 240px; color: #64748b; font-size: 0.68rem; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-loading__spinner { width: 19px; height: 19px; border: 2px solid #dbe8ff; border-top-color: #2869ff; border-radius: 50%; animation: workspace-loading-spin 700ms linear infinite; }
+@keyframes workspace-loading-spin { to { transform: rotate(360deg); } }
+
+.mainpage-body--dark .workspace-topbar {
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+  background: rgba(18, 20, 26, 0.86);
+  color: #f8fafc;
+}
+.mainpage-body--dark .workspace-topbar__left h2,
+.mainpage-body--dark .workspace-topbar__user-copy strong { color: #f3f4f6; }
+.mainpage-body--dark .workspace-topbar__left time,
+.mainpage-body--dark .workspace-topbar__user-copy small { color: #9ca3af; }
+.mainpage-body--dark .workspace-topbar__divider { color: rgba(255, 255, 255, 0.22); }
+.mainpage-body--dark .workspace-topbar__profile { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.07); }
+
+@media (max-width: 760px) {
+  .workspace-topbar { min-height: 64px; padding: 0 14px 0 64px; }
+  .workspace-topbar__divider,
+  .workspace-topbar__left time,
+  .workspace-topbar__user-copy small { display: none; }
+  .workspace-page { width: 100%; padding: 22px 14px 42px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-loading__spinner { animation: none; }
+}

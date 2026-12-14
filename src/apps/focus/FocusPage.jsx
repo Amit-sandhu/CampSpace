@@ -7,9 +7,12 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
-  useMemo
+  useMemo,
+  useState
 } from "react";
+import { Provider } from "react-redux";
 
 import Topbar from "./components/layout/Topbar";
 
@@ -20,6 +23,8 @@ import RecentSessions from "./components/focus/RecentSessions";
 import ProductivityOverview from "./components/focus/ProductivityOverview";
 import FocusInsights from "./components/focus/FocusInsights";
 import QuickTools from "./components/focus/QuickTools";
+import FocusDashboardContext from "./components/focus/FocusDashboardContext";
+import { focusUiStore } from "./components/focus/focusUiStore";
 
 import { getDateString } from "./utils/dateHelpers";
 import {
@@ -29,23 +34,86 @@ import {
   BarChart3Icon,
   FlameIcon
 } from "./components/common/Icons";
-import { recordTodayCompletion } from "./utils/taskHistory";
 import { sumSessionMinutes } from "./utils/sessionHelpers";
+import { getWeeklyActivity, isLegacyDemoSession } from "./utils/weeklyActivity";
+import { getFocusSessions, createFocusSession } from "./components/focus/focusSessionApi";
 
 import "./FocusPage.css";
+import "./FocusVisualPolish.css";
+
+// Turn one MySQL session row into the format the Focus components use.
+function formatDatabaseSession(session) {
+  const completedDate = new Date(session.completedAt);
+  if (Number.isNaN(completedDate.getTime())) return null;
+
+  return {
+    id: session.id,
+    taskId: session.taskId,
+    task: session.task,
+    type: session.type || "Study",
+    sessionType: session.sessionType,
+    duration: Number(session.duration),
+    startedAt: session.startedAt,
+    completedAt: completedDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    date: getDateString(completedDate),
+    day: completedDate.toLocaleDateString("en-US", { weekday: "short" }),
+    recent: true
+  };
+}
 
 // BEGINNER: FocusPage()
 // This component/function is responsible for the FocusPage part of this feature.
 // It keeps that task in one place so the surrounding JSX and state logic are easier to understand.
 // FEE topics: JavaScript functions, React components/JSX, and the feature-specific concepts used below.
-function FocusPage({
-  tasks,
-  setTasks,
-  sessions,
-  setSessions,
-  demoMode,
-  demoDate
-}) {
+//
+// CHANGED (Context API + Redux Toolkit): FocusPage is now a thin wrapper.
+//  - <Provider store={focusUiStore}>  -> task search/filter/toast state (Redux Toolkit)
+//  - <FocusDashboardContext.Provider> -> shares tasks/sessions (owned by FocusApp) with child components
+// This replaces "prop drilling" (passing tasks/setTasks through every level).
+function FocusPage(props) {
+  return (
+    <Provider store={focusUiStore}>
+      <FocusDashboardContext.Provider value={props}>
+        <FocusDashboardContent />
+      </FocusDashboardContext.Provider>
+    </Provider>
+  );
+}
+
+// The real dashboard. It reads the props FocusApp gave FocusPage from context.
+function FocusDashboardContent() {
+  const {
+    tasks,
+    setTasks,
+    sessions,
+    setSessions,
+    demoMode,
+    demoDate
+  } = useContext(FocusDashboardContext);
+
+  // LOCAL state: the "session saved" toast only matters to this page.
+  const [toast, setToast] = useState("");
+  const [analyticsPeriod, setAnalyticsPeriod] = useState("This Week");
+
+  // Load the saved focus sessions from MySQL once, when the page opens.
+  useEffect(() => {
+    let cancelled = false;
+
+    getFocusSessions()
+      .then((savedSessions) => {
+        if (!cancelled) {
+          setSessions(savedSessions.map(formatDatabaseSession).filter(Boolean));
+        }
+      })
+      .catch((error) => {
+        console.error("Unable to load focus sessions:", error);
+        if (!cancelled) setToast("Unable to load saved focus sessions.");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [setSessions]);
 
   /* =======================================================
      DATE
@@ -103,7 +171,7 @@ function FocusPage({
       return sessions.filter(
         (session) =>
           session.date === today &&
-          session.recent !== false
+          !isLegacyDemoSession(session)
       );
     }, [
       sessions,
@@ -139,101 +207,50 @@ function FocusPage({
       "0"
     )}m`;
 
+  // Weekly numbers for the Productivity Overview and Focus Insights cards.
+  const weeklyActivity = useMemo(
+    () => getWeeklyActivity({ sessions, tasks, currentDate: todayDate, period: analyticsPeriod }),
+    [sessions, tasks, todayDate, analyticsPeriod]
+  );
+
+  /* =======================================================
+     AUTO-DISMISS TOAST (the cleanup function clears the timer)
+  ======================================================= */
+
   useEffect(() => {
-    recordTodayCompletion(
-      today,
-      taskCompletion
-    );
-  }, [
-    today,
-    taskCompletion
-  ]);
+    if (!toast) {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setToast("");
+    }, 3500);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [toast]);
 
   /* =======================================================
      TIMER SESSION COMPLETE
   ======================================================= */
 
-  const handleSessionComplete =
-    useCallback(
-      (session) => {
-        const now =
-          demoMode
-            ? new Date(
-                demoDate
-              )
-            : new Date();
+  // Save the finished session in MySQL first, then show it on the dashboard.
+  const handleSessionComplete = useCallback(
+    async (session) => {
+      const savedSession = await createFocusSession(session);
+      const newSession = formatDatabaseSession(savedSession);
 
-        if (demoMode) {
-          const currentTime =
-            new Date();
+      if (!newSession) throw new Error("The saved session could not be read.");
 
-          now.setHours(
-            currentTime.getHours(),
-            currentTime.getMinutes(),
-            currentTime.getSeconds()
-          );
-        }
+      setSessions((previousSessions) => [
+        newSession,
+        ...previousSessions.filter((item) => String(item.id) !== String(newSession.id))
+      ]);
 
-        const newSession = {
-          id:
-            Date.now(),
-          taskId:
-            session.taskId,
-          task:
-            session.task,
-          type:
-            session.type,
-          duration:
-            Number(
-              session.duration
-            ),
-          completedAt:
-            now.toLocaleTimeString(
-              [],
-              {
-                hour:
-                  "2-digit",
-                minute:
-                  "2-digit"
-              }
-            ),
-          date:
-            demoMode
-              ? getDateString(demoDate)
-              : getDateString(now),
-          day:
-            demoMode
-              ? demoDate.toLocaleDateString(
-                  "en-US",
-                  {
-                    weekday: "short"
-                  }
-                )
-              : now.toLocaleDateString(
-                  "en-US",
-                  {
-                    weekday: "short"
-                  }
-                ),
-          recent:
-            true
-        };
-
-        setSessions(
-          (
-            previousSessions
-          ) => [
-            newSession,
-            ...previousSessions
-          ]
-        );
-      },
-      [
-        demoMode,
-        demoDate,
-        setSessions
-      ]
-    );
+      setToast(`Focus session for “${newSession.task}” was saved.`);
+      return newSession;
+    },
+    [setSessions]
+  );
 
   return (
     <div className="focus-layout">
@@ -348,26 +365,26 @@ function FocusPage({
               TASKS | TIMER | SESSIONS
           ================================================= */}
 
-          <section className="focus-main-grid">
-            {/* Semantic section that groups related content into one feature area. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
-            <TodayTasks
-              tasks={tasks}
-              setTasks={setTasks}
-            />
+          {/* CHANGED: these three cards now read their data from context, so no props are passed. */}
+          <FocusDashboardContext.Provider
+            value={{
+              tasks,
+              setTasks,
+              sessions,
+              setSessions,
+              todaySessions,
+              onSessionComplete: handleSessionComplete
+            }}
+          >
+            <section className="focus-main-grid">
+              {/* Semantic section that groups related content into one feature area. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+              <TodayTasks />
 
-            <FocusTimer
-              tasks={tasks}
-              onSessionComplete={
-                handleSessionComplete
-              }
-            />
+              <FocusTimer />
 
-            <RecentSessions
-              sessions={
-                todaySessions
-              }
-            />
-          </section>
+              <RecentSessions />
+            </section>
+          </FocusDashboardContext.Provider>
 
           {/* =================================================
               BOTTOM ROW
@@ -376,23 +393,14 @@ function FocusPage({
           <section className="focus-bottom-grid">
             {/* Semantic section that groups related content into one feature area. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
             <ProductivityOverview
-              sessions={sessions}
-              tasks={tasks}
-              currentDate={
-                todayDate
-              }
+              activity={weeklyActivity}
+              period={analyticsPeriod}
+              onPeriodChange={setAnalyticsPeriod}
             />
 
             <FocusInsights
-              tasks={
-                tasks
-              }
-              todaySessions={
-                todaySessions
-              }
-              allSessions={
-                sessions
-              }
+              activity={weeklyActivity}
+              period={analyticsPeriod}
             />
 
             <QuickTools />
@@ -401,6 +409,49 @@ function FocusPage({
         </main>
 
       </div>
+
+      {/* Accessible toast for saved focus sessions (role="status" + aria-live) */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            right: "24px",
+            bottom: "24px",
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            maxWidth: "calc(100vw - 32px)",
+            padding: "14px 16px",
+            borderRadius: "12px",
+            background: "#10234d",
+            color: "#ffffff",
+            boxShadow: "0 12px 32px rgba(15, 23, 42, 0.22)",
+            fontSize: "14px",
+            fontWeight: 600
+          }}
+        >
+          <span>{toast}</span>
+          <button
+            type="button"
+            onClick={() => setToast("")}
+            aria-label="Dismiss notification"
+            style={{
+              border: 0,
+              background: "transparent",
+              color: "inherit",
+              cursor: "pointer",
+              fontSize: "20px",
+              lineHeight: 1,
+              padding: "0 2px"
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
 
     </div>
   );

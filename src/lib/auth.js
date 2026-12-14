@@ -1,7 +1,8 @@
 /*
  * BEGINNER GUIDE: src/lib/auth.js
  * This file handles the Client-side prototype authentication.
- * Syllabus topics visible here: Fetch API / async-await, Browser storage / JSON, DOM events / event handling, props / component composition.
+ * Syllabus topics visible here: Fetch API / async-await, Browser storage / JSON, DOM
+ * events / event handling, props / component composition.
  * The code below keeps the original behaviour; comments explain the main jobs.
  */
 
@@ -33,7 +34,6 @@
 // It receives data/props, performs the required work, and returns the result or UI.
 // Keeping this job in one function makes the code easier to follow during the PPT.
 function runAuthScript() {
-
   var USERS_KEY = 'campspace_users';
   var SESSION_KEY = 'campspace_session';
 
@@ -88,7 +88,7 @@ function runAuthScript() {
     var sessionData = {
       email: user.email,
       name: user.name,
-      loginAt: Date.now()
+      loginAt: Date.now(),
     };
 
     // Optional extras from social sign-in (not present for plain
@@ -164,7 +164,7 @@ function runAuthScript() {
     setSession: setSession,
     clearSession: clearSession,
     nameFromEmail: nameFromEmail,
-    initialsFor: initialsFor
+    initialsFor: initialsFor,
   };
 
   /* ============================================================
@@ -175,21 +175,23 @@ function runAuthScript() {
 
   if (emailInput && passwordInput) {
     var loginBtn = document.getElementById('login-btn');
-    var loginBtnLabel = document.getElementById('login-btn-label');
     var messageEl = document.getElementById('login-message');
-    var toggleLink = document.getElementById('login-toggle-mode');
-    var forgotLink = document.getElementById('login-forgot');
-    var eyeIcon = document.getElementById('login-eye-toggle');
-    var heading = document.getElementById('login-heading');
-    var subtitle = document.getElementById('login-subtitle');
 
-    var mode = 'signin'; // can be 'signin' or 'signup'
+    // NOTE: the email/password form (sign in / create account, validation, show-hide
+    // password, forgot link) is now a React form in src/pages/LoginPage.jsx.
+    // This script only keeps the social sign-in buttons (Google / Microsoft / GitHub).
 
     // BEGINNER: showMessage()
     // Main job: perform one focused task for this file.
     // It receives data/props, performs the required work, and returns the result or UI.
     // Keeping this job in one function makes the code easier to follow during the PPT.
     function showMessage(text, isError) {
+      // The React login page owns the message area; hand the text to it.
+      if (window.CampSpaceLoginMessage) {
+        window.CampSpaceLoginMessage(text, isError);
+        return;
+      }
+
       if (!messageEl) {
         return;
       }
@@ -209,78 +211,6 @@ function runAuthScript() {
       }
     }
 
-    // BEGINNER: setMode()
-    // Main job: perform one focused task for this file.
-    // It receives data/props, performs the required work, and returns the result or UI.
-    // Keeping this job in one function makes the code easier to follow during the PPT.
-    function setMode(nextMode) {
-      mode = nextMode;
-
-      if (mode === 'signup') {
-        if (heading) {
-          heading.textContent = 'Create your account';
-        }
-        if (subtitle) {
-          subtitle.textContent = 'Set a password to start using CampSpace';
-        }
-        if (loginBtnLabel) {
-          loginBtnLabel.textContent = 'Create account';
-        }
-        if (toggleLink) {
-          toggleLink.textContent = 'Sign in instead \u2190';
-        }
-      } else {
-        if (heading) {
-          heading.textContent = 'Welcome back';
-        }
-        if (subtitle) {
-          subtitle.textContent = 'Sign in to continue to your workspace';
-        }
-        if (loginBtnLabel) {
-          loginBtnLabel.textContent = 'Sign In';
-        }
-        if (toggleLink) {
-          toggleLink.textContent = 'Create account \u2192';
-        }
-      }
-
-      showMessage('', false);
-    }
-
-    if (toggleLink) {
-      toggleLink.addEventListener('click', function (event) {
-        event.preventDefault();
-        if (mode === 'signup') {
-          setMode('signin');
-        } else {
-          setMode('signup');
-        }
-      });
-    }
-
-    if (forgotLink) {
-      forgotLink.addEventListener('click', function (event) {
-        event.preventDefault();
-        showMessage("Password reset isn't available in this preview yet.", false);
-      });
-    }
-
-    if (eyeIcon) {
-      eyeIcon.addEventListener('click', function () {
-        var showingPassword = passwordInput.type === 'password';
-
-        if (showingPassword) {
-          passwordInput.type = 'text';
-          eyeIcon.classList.remove('fa-eye');
-          eyeIcon.classList.add('fa-eye-slash');
-        } else {
-          passwordInput.type = 'password';
-          eyeIcon.classList.add('fa-eye');
-          eyeIcon.classList.remove('fa-eye-slash');
-        }
-      });
-    }
-
     /* -------------------------------------------------------
        Social sign-in: Google, Microsoft, GitHub
 
@@ -296,11 +226,15 @@ function runAuthScript() {
     // It receives data/props, performs the required work, and returns the result or UI.
     // Keeping this job in one function makes the code easier to follow during the PPT.
     function isPlaceholder(value) {
-      return !value || value.indexOf('YOUR_') === 0 || value.indexOf('YOUR-') !== -1;
+      return (
+        !value || value.indexOf('YOUR_') === 0 || value.indexOf('YOUR-') !== -1
+      );
     }
 
     function loadScriptOnce(src, onReady) {
-      var existing = document.querySelector('script[data-campspace-src="' + src + '"]');
+      var existing = document.querySelector(
+        'script[data-campspace-src="' + src + '"]',
+      );
       if (existing) {
         if (existing.getAttribute('data-loaded') === 'true') {
           onReady();
@@ -319,7 +253,10 @@ function runAuthScript() {
         onReady();
       });
       script.addEventListener('error', function () {
-        showMessage('Could not reach ' + src + '. Check your internet connection.', true);
+        showMessage(
+          'Could not reach ' + src + '. Check your internet connection.',
+          true,
+        );
       });
       document.head.appendChild(script);
     }
@@ -337,7 +274,7 @@ function runAuthScript() {
         name: name || existingUser.name || nameFromEmail(email),
         password: existingUser.password || null, // social accounts have no local password
         picture: picture || existingUser.picture,
-        provider: provider
+        provider: provider,
       };
 
       users[email] = user;
@@ -352,7 +289,10 @@ function runAuthScript() {
       googleBtn.addEventListener('click', function () {
         var config = oauthConfig.google || {};
         if (isPlaceholder(config.clientId)) {
-          showMessage('Google sign-in needs a Client ID in oauth-config.js first.', true);
+          showMessage(
+            'Google sign-in needs a Client ID in oauth-config.js first.',
+            true,
+          );
           return;
         }
 
@@ -369,16 +309,28 @@ function runAuthScript() {
               }
 
               fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
+                headers: {
+                  Authorization: 'Bearer ' + tokenResponse.access_token,
+                },
               })
-                .then(function (response) { return response.json(); })
+                .then(function (response) {
+                  return response.json();
+                })
                 .then(function (profile) {
-                  finishSocialSignIn(profile.email, profile.name, profile.picture, 'google');
+                  finishSocialSignIn(
+                    profile.email,
+                    profile.name,
+                    profile.picture,
+                    'google',
+                  );
                 })
                 .catch(function () {
-                  showMessage('Signed in, but could not load your Google profile.', true);
+                  showMessage(
+                    'Signed in, but could not load your Google profile.',
+                    true,
+                  );
                 });
-            }
+            },
           });
 
           tokenClient.requestAccessToken();
@@ -392,31 +344,40 @@ function runAuthScript() {
       microsoftBtn.addEventListener('click', function () {
         var config = oauthConfig.microsoft || {};
         if (isPlaceholder(config.clientId)) {
-          showMessage('Microsoft sign-in needs an Application (client) ID in oauth-config.js first.', true);
+          showMessage(
+            'Microsoft sign-in needs an Application (client) ID in oauth-config.js first.',
+            true,
+          );
           return;
         }
 
         showMessage('Opening Microsoft sign-in\u2026', false);
 
-        loadScriptOnce('https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js', function () {
-          var msalInstance = new msal.PublicClientApplication({
-            auth: {
-              clientId: config.clientId,
-              authority: config.authority || 'https://login.microsoftonline.com/common'
-            }
-          });
-
-          msalInstance.loginPopup({ scopes: ['User.Read'] })
-            .then(function (response) {
-              var account = response.account || {};
-              var email = account.username;
-              var name = account.name;
-              finishSocialSignIn(email, name, null, 'microsoft');
-            })
-            .catch(function (error) {
-              showMessage('Microsoft sign-in was cancelled or failed.', true);
+        loadScriptOnce(
+          'https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js',
+          function () {
+            var msalInstance = new msal.PublicClientApplication({
+              auth: {
+                clientId: config.clientId,
+                authority:
+                  config.authority ||
+                  'https://login.microsoftonline.com/common',
+              },
             });
-        });
+
+            msalInstance
+              .loginPopup({ scopes: ['User.Read'] })
+              .then(function (response) {
+                var account = response.account || {};
+                var email = account.username;
+                var name = account.name;
+                finishSocialSignIn(email, name, null, 'microsoft');
+              })
+              .catch(function (error) {
+                showMessage('Microsoft sign-in was cancelled or failed.', true);
+              });
+          },
+        );
       });
     }
 
@@ -431,22 +392,34 @@ function runAuthScript() {
       githubBtn.addEventListener('click', function () {
         var config = oauthConfig.github || {};
         if (isPlaceholder(config.clientId)) {
-          showMessage('GitHub sign-in needs a Client ID in oauth-config.js first.', true);
+          showMessage(
+            'GitHub sign-in needs a Client ID in oauth-config.js first.',
+            true,
+          );
           return;
         }
         if (isPlaceholder(config.tokenExchangeUrl)) {
-          showMessage('GitHub sign-in also needs a backend token-exchange URL \u2014 see oauth-config.js.', true);
+          showMessage(
+            'GitHub sign-in also needs a backend token-exchange URL \u2014 see oauth-config.js.',
+            true,
+          );
           return;
         }
 
-        var state = String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+        var state =
+          String(Date.now()) + '-' + Math.random().toString(36).slice(2);
         sessionStorage.setItem('campspace_github_oauth_state', state);
 
-        var authorizeUrl = 'https://github.com/login/oauth/authorize'
-          + '?client_id=' + encodeURIComponent(config.clientId)
-          + '&redirect_uri=' + encodeURIComponent(config.redirectUri)
-          + '&scope=' + encodeURIComponent('read:user user:email')
-          + '&state=' + encodeURIComponent(state);
+        var authorizeUrl =
+          'https://github.com/login/oauth/authorize' +
+          '?client_id=' +
+          encodeURIComponent(config.clientId) +
+          '&redirect_uri=' +
+          encodeURIComponent(config.redirectUri) +
+          '&scope=' +
+          encodeURIComponent('read:user user:email') +
+          '&state=' +
+          encodeURIComponent(state);
 
         window.location.href = authorizeUrl;
       });
@@ -467,83 +440,6 @@ function runAuthScript() {
         window.location.href = '/?page=workspace';
       }, 350);
     }
-
-    // BEGINNER: handleSubmit()
-    // Main job: perform one focused task for this file.
-    // It receives data/props, performs the required work, and returns the result or UI.
-    // Keeping this job in one function makes the code easier to follow during the PPT.
-    function handleSubmit() {
-      var email = emailInput.value.trim().toLowerCase();
-      var password = passwordInput.value;
-
-      if (!email || !password) {
-        showMessage('Enter both an email and a password.', true);
-        return;
-      }
-
-      // This checks the email looks like "something@something.something"
-      var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(email)) {
-        showMessage('Enter a valid email address.', true);
-        return;
-      }
-
-      if (password.length < 4) {
-        showMessage('Password must be at least 4 characters.', true);
-        return;
-      }
-
-      var users = getUsers();
-
-      if (mode === 'signup') {
-        if (users[email]) {
-          showMessage('An account with that email already exists \u2014 sign in instead.', true);
-          return;
-        }
-
-        var newUser = {
-          email: email,
-          password: password,
-          name: nameFromEmail(email)
-        };
-
-        users[email] = newUser;
-        saveUsers(users);
-        setSession(newUser);
-        redirectToDashboard();
-        return;
-      }
-
-      var existingUser = users[email];
-      if (!existingUser || existingUser.password !== password) {
-        showMessage('Incorrect email or password.', true);
-        return;
-      }
-
-      setSession(existingUser);
-      redirectToDashboard();
-    }
-
-    if (loginBtn) {
-      loginBtn.addEventListener('click', function (event) {
-        event.preventDefault();
-        handleSubmit();
-      });
-    }
-
-    passwordInput.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        handleSubmit();
-      }
-    });
-
-    emailInput.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        passwordInput.focus();
-      }
-    });
   }
 
   /* ============================================================
@@ -618,7 +514,8 @@ function runAuthScript() {
     avatarBtn.addEventListener('click', function (event) {
       event.stopPropagation();
 
-      var isCurrentlyOpen = menu && menu.classList.contains('mainpage-account-menu--open');
+      var isCurrentlyOpen =
+        menu && menu.classList.contains('mainpage-account-menu--open');
       var willOpen = !isCurrentlyOpen;
 
       if (menu) {
@@ -632,17 +529,20 @@ function runAuthScript() {
       }
     });
 
-    document.addEventListener('click', function (event) {
+    function onDocClick(event) {
       if (accountWrap && !accountWrap.contains(event.target)) {
         closeMenu();
       }
-    });
+    }
 
-    document.addEventListener('keydown', function (event) {
+    function onDocKeyDown(event) {
       if (event.key === 'Escape') {
         closeMenu();
       }
-    });
+    }
+
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onDocKeyDown);
 
     if (logoutBtn) {
       logoutBtn.addEventListener('click', function () {
@@ -650,6 +550,11 @@ function runAuthScript() {
         window.location.href = '/?page=login';
       });
     }
+
+    return function cleanupAuthScript() {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onDocKeyDown);
+    };
   }
 }
 

@@ -239,3 +239,15 @@
     width: 16px;
   }
 }
+
+/* Added for MySQL-backed Focus data */
+.productivity-sample-note {
+  margin: 10px 0 0;
+  color: #74839a;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.chart-label--future {
+  color: #a0adbf;
+}
