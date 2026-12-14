@@ -5,7 +5,11 @@
  * Syllabus topics are marked near the code that actually demonstrates them.
  */
 
+<<<<<<< HEAD
 import { Suspense, lazy, useEffect } from 'react';
+=======
+import { useEffect } from 'react';
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 import { Provider } from 'react-redux';
 import {
   BrowserRouter,
@@ -16,6 +20,7 @@ import {
   useLocation,
 } from 'react-router-dom';
 
+<<<<<<< HEAD
 // CODE SPLITTING & LAZY LOADING: each route chunk loads only when visited.
 const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
 const WorkspacePage = lazy(() => import('./pages/WorkspacePage.jsx'));
@@ -31,6 +36,17 @@ const SyllabusTopic = lazy(() =>
   })),
 );
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
+=======
+import LoginPage from './pages/LoginPage.jsx';
+import WorkspacePage from './pages/WorkspacePage.jsx';
+import WorkspaceToolPage from './pages/WorkspaceToolPage.jsx';
+import FocusApp from './apps/focus/FocusApp.jsx';
+import CamiAI from './apps/cami/CamiAI.jsx';
+import FeeSyllabusPage, { SyllabusTopic } from './fee-syllabus/FeeSyllabusPage.jsx';
+import Sidebar, { getLastRoute, rememberRoute } from './apps/sidebar/Sidebar.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { chatStore } from './store/chatStore.js';
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
 // App components
 const DashboardApp = lazy(() => import('./apps/dashboard/DashboardApp.jsx'));
@@ -83,8 +99,12 @@ function getInitialPath() {
   const params = new URLSearchParams(window.location.search);
   // FIX: the GitHub OAuth redirect comes back as /?page=github-callback&code=...&state=...
   // Redirecting to a bare '/login' threw the code/state away, so keep the query string.
+<<<<<<< HEAD
   if (params.get('page') === 'github-callback')
     return '/login' + window.location.search;
+=======
+  if (params.get('page') === 'github-callback') return '/login' + window.location.search;
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
   if (params.get('page') === 'login') return '/login';
   if (params.get('page') === 'workspace') return getLastRoute();
   if (WORKSPACE_ROUTES.includes(window.location.pathname))
@@ -216,8 +236,12 @@ function RouterApp() {
 // BEGINNER: App()
 // This is the React entry component for the application or router.
 // It decides which page/component React should render for the current route.
+<<<<<<< HEAD
 // FEE topics: React components, JSX, React Router, Context API, Redux Toolkit provider,
 // and component composition.
+=======
+// FEE topics: React components, JSX, React Router, Context API, Redux Toolkit provider, and component composition.
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 export default function App() {
   // Two global providers wrap the whole app:
   //   AuthProvider -> Context API: signed-in user + logout (src/context/AuthContext.jsx)

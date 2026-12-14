@@ -747,3 +747,16 @@ body.campspace-sidebar-collapsed .campspace-route-shell {
 .cs-sidebar.is-collapsed .cs-merch-cta .cs-item-label {
   display: none;
 }
+
+/* Signed-in user (read from AuthContext) shown above Logout. */
+.campspace-sidebar-user {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.campspace-sidebar-user-name { color: #f8fafc; font-size: 13px; font-weight: 600; text-overflow: ellipsis; overflow: hidden; }
+.campspace-sidebar-user-email { color: #94a3b8; font-size: 12px; text-overflow: ellipsis; overflow: hidden; }

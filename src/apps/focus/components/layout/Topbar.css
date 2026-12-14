@@ -166,6 +166,7 @@
   color: #9ca3af;
 }
 
+<<<<<<< HEAD
 .mainpage-body--dark .topbar-search {
   background-color: rgba(255, 255, 255, 0.07);
   border-color: rgba(255, 255, 255, 0.12);
@@ -196,6 +197,8 @@
   border-color: rgba(255, 255, 255, 0.12);
 }
 
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 /* Focus-only notification summary opened by the topbar bell. */
 .topbar-notifications-wrap {
   position: relative;
@@ -232,6 +235,7 @@
   line-height: 1.45;
 }
 
+<<<<<<< HEAD
 @media (max-width: 760px) {
   .campspace-topbar {
     padding: 0 14px 0 64px;
@@ -246,6 +250,8 @@
   }
 }
 
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 @media (max-width: 600px) {
   .topbar-notifications-popover {
     right: -10px;

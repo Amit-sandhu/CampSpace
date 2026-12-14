@@ -40,6 +40,7 @@ import { getFocusSessions, createFocusSession } from "./components/focus/focusSe
 
 import "./FocusPage.css";
 import "./FocusVisualPolish.css";
+<<<<<<< HEAD
 
 // Turn one MySQL session row into the format the Focus components use.
 function formatDatabaseSession(session) {
@@ -60,6 +61,8 @@ function formatDatabaseSession(session) {
     recent: true
   };
 }
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
 // BEGINNER: FocusPage()
 // This component/function is responsible for the FocusPage part of this feature.
@@ -93,6 +96,7 @@ function FocusDashboardContent() {
 
   // LOCAL state: the "session saved" toast only matters to this page.
   const [toast, setToast] = useState("");
+<<<<<<< HEAD
   const [analyticsPeriod, setAnalyticsPeriod] = useState("This Week");
 
   // Load the saved focus sessions from MySQL once, when the page opens.
@@ -114,6 +118,8 @@ function FocusDashboardContent() {
       cancelled = true;
     };
   }, [setSessions]);
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
   /* =======================================================
      DATE
@@ -230,6 +236,22 @@ function FocusDashboardContent() {
   }, [toast]);
 
   /* =======================================================
+     AUTO-DISMISS TOAST (the cleanup function clears the timer)
+  ======================================================= */
+
+  useEffect(() => {
+    if (!toast) {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setToast("");
+    }, 3500);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [toast]);
+
+  /* =======================================================
      TIMER SESSION COMPLETE
   ======================================================= */
 
@@ -246,11 +268,78 @@ function FocusDashboardContent() {
         ...previousSessions.filter((item) => String(item.id) !== String(newSession.id))
       ]);
 
+<<<<<<< HEAD
       setToast(`Focus session for “${newSession.task}” was saved.`);
       return newSession;
     },
     [setSessions]
   );
+=======
+        const newSession = {
+          id:
+            Date.now(),
+          taskId:
+            session.taskId,
+          task:
+            session.task,
+          type:
+            session.type,
+          duration:
+            Number(
+              session.duration
+            ),
+          completedAt:
+            now.toLocaleTimeString(
+              [],
+              {
+                hour:
+                  "2-digit",
+                minute:
+                  "2-digit"
+              }
+            ),
+          date:
+            demoMode
+              ? getDateString(demoDate)
+              : getDateString(now),
+          day:
+            demoMode
+              ? demoDate.toLocaleDateString(
+                  "en-US",
+                  {
+                    weekday: "short"
+                  }
+                )
+              : now.toLocaleDateString(
+                  "en-US",
+                  {
+                    weekday: "short"
+                  }
+                ),
+          recent:
+            true
+        };
+
+        setSessions(
+          (
+            previousSessions
+          ) => [
+            newSession,
+            ...previousSessions
+          ]
+        );
+
+        setToast(
+          `Focus session for “${newSession.task}” was saved.`
+        );
+      },
+      [
+        demoMode,
+        demoDate,
+        setSessions
+      ]
+    );
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
   return (
     <div className="focus-layout">

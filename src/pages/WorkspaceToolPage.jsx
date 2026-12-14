@@ -43,12 +43,16 @@ export default function WorkspaceToolPage() {
   }, [tool]);
 
   // FIX: /workspace/<unknown> used to render the dashboard on a bogus URL.
+<<<<<<< HEAD
   // Old bookmarks to /workspace/tools now open the dedicated full Workspace page.
   if (tool === 'tools') {
     return <Navigate to="/workspace" replace />;
   }
 
   // Only notes / calendar / code are legacy dashboard windows.
+=======
+  // Only notes / calendar / code are valid tools; anything else goes to /dashboard.
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
   if (!WORKSPACE_TOOL_MAP[tool]) {
     return <Navigate to="/dashboard" replace />;
   }

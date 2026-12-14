@@ -1,6 +1,23 @@
+<<<<<<< HEAD
 
 import { useContext, useEffect, useRef, useState } from "react";
 import FocusDashboardContext from "./FocusDashboardContext";
+=======
+/*
+ * CHANGED in this file (what + why):
+ *  - CONTEXT: tasks + onSessionComplete come from FocusDashboardContext instead of props
+ *  - BUG FIX: the old timer called onSessionComplete from inside a setState updater.
+ *    React may run updaters twice (StrictMode), which could save one session twice.
+ *    Now a 1-second setTimeout counts down and a ref (completionHandledRef) makes
+ *    sure the finished session is saved exactly once.
+ */
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState
+} from "react";
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
 import {
   ClockIcon,
@@ -9,23 +26,39 @@ import {
   RefreshIcon
 } from "../common/Icons";
 
+import FocusDashboardContext from "./FocusDashboardContext";
+
 import "./FocusTimer.css";
 
 const POMODORO_SECONDS = 25 * 60;
+<<<<<<< HEAD
 const MAX_CUSTOM_MINUTES = 180;
 
 function FocusTimer() {
   // Tasks and the save-session handler come from the Focus page context.
   const { tasks, onSessionComplete } = useContext(FocusDashboardContext);
+=======
+
+function FocusTimer() {
+  const { tasks, onSessionComplete } =
+    useContext(FocusDashboardContext);
+
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
   const [mode, setMode] = useState("pomodoro");
   const [customMinutes, setCustomMinutes] = useState(60);
   const [timeLeft, setTimeLeft] = useState(POMODORO_SECONDS);
   const [isRunning, setIsRunning] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState("");
+<<<<<<< HEAD
   const [notice, setNotice] = useState("");
 
   const completionHandled = useRef(false);
   const startedAtRef = useRef(null);
+=======
+
+  // Prevent the same timer completion from being saved twice.
+  const completionHandledRef = useRef(false);
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
   const totalTime =
     mode === "pomodoro"
@@ -33,6 +66,7 @@ function FocusTimer() {
       : customMinutes * 60;
 
   const isLocked =
+<<<<<<< HEAD
     isRunning || (timeLeft > 0 && timeLeft < totalTime);
 
   const progress =
@@ -41,11 +75,18 @@ function FocusTimer() {
       : 0;
 
   // Countdown timer.
+=======
+    isRunning ||
+    (timeLeft > 0 && timeLeft < totalTime);
+
+  // Timer countdown and one-time session completion.
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
   useEffect(() => {
     if (!isRunning) {
       return undefined;
     }
 
+<<<<<<< HEAD
     const intervalId = window.setInterval(() => {
       setTimeLeft((previousTime) =>
         Math.max(0, previousTime - 1)
@@ -109,10 +150,43 @@ function FocusTimer() {
         });
     }, 0);
 
+=======
+    const timeoutId = window.setTimeout(() => {
+      if (timeLeft <= 1) {
+        setTimeLeft(0);
+        setIsRunning(false);
+
+        if (completionHandledRef.current) {
+          return;
+        }
+
+        completionHandledRef.current = true;
+
+        const selectedTask = tasks.find(
+          (task) => task.id === Number(selectedTaskId)
+        );
+
+        if (selectedTask) {
+          onSessionComplete({
+            taskId: selectedTask.id,
+            task: selectedTask.title,
+            type: selectedTask.type,
+            duration: Math.ceil(totalTime / 60)
+          });
+        }
+
+        return;
+      }
+
+      setTimeLeft(timeLeft - 1);
+    }, 1000);
+
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
     return () => window.clearTimeout(timeoutId);
   }, [
     timeLeft,
     isRunning,
+    timeLeft,
     tasks,
     selectedTaskId,
     mode,
@@ -121,6 +195,7 @@ function FocusTimer() {
   ]);
 
   function startTimer() {
+<<<<<<< HEAD
     const selectedTask = tasks.find(
       (task) => String(task.id) === String(selectedTaskId)
     );
@@ -138,6 +213,17 @@ function FocusTimer() {
       setTimeLeft(totalTime);
     } else if (!startedAtRef.current) {
       startedAtRef.current = new Date().toISOString();
+=======
+    if (selectedTaskId === "") {
+      alert("Please select a task first.");
+      return;
+    }
+
+    completionHandledRef.current = false;
+
+    if (timeLeft === 0) {
+      setTimeLeft(totalTime);
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
     }
 
     setIsRunning(true);
@@ -148,6 +234,7 @@ function FocusTimer() {
   }
 
   function resetTimer() {
+<<<<<<< HEAD
     completionHandled.current = false;
     startedAtRef.current = null;
     setIsRunning(false);
@@ -186,6 +273,35 @@ function FocusTimer() {
     if (!isRunning && mode === "custom") {
       completionHandled.current = false;
       startedAtRef.current = null;
+=======
+    setIsRunning(false);
+    completionHandledRef.current = false;
+    setTimeLeft(totalTime);
+  }
+
+  function choosePomodoro() {
+    setIsRunning(false);
+    completionHandledRef.current = false;
+    setMode("pomodoro");
+    setTimeLeft(POMODORO_SECONDS);
+  }
+
+  function chooseCustom() {
+    setIsRunning(false);
+    completionHandledRef.current = false;
+    setMode("custom");
+    setTimeLeft(customMinutes * 60);
+  }
+
+  function changeMinutes(event) {
+    const value = Number(event.target.value);
+    // Keep custom sessions within the range exposed by the input.
+    const minutes = Math.min(180, Math.max(1, Math.floor(value || 1)));
+
+    setCustomMinutes(minutes);
+
+    if (!isRunning && mode === "custom") {
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
       setTimeLeft(minutes * 60);
     }
   }
@@ -199,6 +315,7 @@ function FocusTimer() {
     ).padStart(2, "0")}`;
   }
 
+<<<<<<< HEAD
   return (
     <section className="timer-card" aria-labelledby="focus-timer-title">
       <div className="timer-header">
@@ -225,20 +342,75 @@ function FocusTimer() {
           onClick={chooseCustom}
           aria-pressed={mode === "custom"}
           disabled={isLocked}
+=======
+  const progress =
+    totalTime === 0
+      ? 0
+      : ((totalTime - timeLeft) / totalTime) * 100;
+
+  return (
+    <section className="timer-card">
+      <div className="timer-header">
+        <div className="timer-title">
+          <span>
+            <ClockIcon />
+          </span>
+          <h2>Focus Timer</h2>
+        </div>
+      </div>
+
+      <div className="timer-tabs">
+        <button
+          type="button"
+          className={
+            mode === "pomodoro"
+              ? "timer-tab active"
+              : "timer-tab"
+          }
+          onClick={choosePomodoro}
+          disabled={isLocked}
+          aria-pressed={mode === "pomodoro"}
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
         >
           Custom timer
         </button>
+<<<<<<< HEAD
+=======
+
+        <button
+          type="button"
+          className={
+            mode === "custom"
+              ? "timer-tab active"
+              : "timer-tab"
+          }
+          onClick={chooseCustom}
+          disabled={isLocked}
+          aria-pressed={mode === "custom"}
+        >
+          Timer (Custom)
+        </button>
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
       </div>
 
       {mode === "custom" && (
         <div className="custom-time">
+<<<<<<< HEAD
           <label htmlFor="custom-focus-minutes">Minutes</label>
+=======
+          <label>Minutes</label>
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
           <input
             id="custom-focus-minutes"
             type="number"
             min="1"
+<<<<<<< HEAD
             max={MAX_CUSTOM_MINUTES}
+=======
+            max="180"
+            step="1"
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
             value={customMinutes}
             onChange={changeMinutes}
             disabled={isLocked}
@@ -247,6 +419,7 @@ function FocusTimer() {
       )}
 
       <div className="timer-select">
+<<<<<<< HEAD
         <label htmlFor="focus-task-select">Select task</label>
 
         <select
@@ -263,6 +436,22 @@ function FocusTimer() {
           {tasks.map((task) => (
             <option key={task.id} value={String(task.id)}>
               {task.title} — {task.type || task.category || "Study"}
+=======
+        <label>Select Task</label>
+
+        <select
+          value={selectedTaskId}
+          onChange={(event) =>
+            setSelectedTaskId(event.target.value)
+          }
+          disabled={isLocked}
+        >
+          <option value="">Select a task</option>
+
+          {tasks.map((task) => (
+            <option key={task.id} value={task.id}>
+              {task.title} — {task.type}
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
             </option>
           ))}
         </select>
@@ -272,7 +461,14 @@ function FocusTimer() {
         <div
           className="timer-circle"
           style={{
+<<<<<<< HEAD
             background: `conic-gradient(#2563eb ${progress}%, #dce7f5 ${progress}% 100%)`
+=======
+            background: `conic-gradient(
+              #2563eb ${progress}%,
+              #dce7f5 ${progress}% 100%
+            )`
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
           }}
           role="img"
           aria-label={`${formatTime(timeLeft)} remaining`}
@@ -319,12 +515,15 @@ function FocusTimer() {
           <RefreshIcon />
         </button>
       </div>
+<<<<<<< HEAD
 
       {notice && (
         <p className="timer-notice" role="status" aria-live="polite">
           {notice}
         </p>
       )}
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
     </section>
   );
 }

@@ -18,12 +18,15 @@ import {
   CheckIcon
 } from "../common/Icons";
 import TaskFormField from "./TaskFormField";
+<<<<<<< HEAD
 import {
   createFocusTask,
   updateFocusTask,
   updateFocusTaskStatus,
   deleteFocusTask
 } from "../../utils/focusApi";
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 import FocusDashboardContext from "./FocusDashboardContext";
 import {
   clearToast as clearToastAction,
@@ -60,8 +63,11 @@ function TodayTasks() {
   const [form, setForm] = useState({ title: "", type: "Academic" });
   const [formErrors, setFormErrors] = useState({});
   const [openMenuId, setOpenMenuId] = useState(null);
+<<<<<<< HEAD
   const [saving, setSaving] = useState(false);
   const [busyTaskId, setBusyTaskId] = useState(null);
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
   const cardRef = useRef(null);
   const titleInputRef = useRef(null);
   const completedCount = tasks.filter((task) => task.completed).length;
@@ -154,7 +160,10 @@ function TodayTasks() {
   }
 
   function closeModal() {
+<<<<<<< HEAD
     if (saving) return;
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
     setShowModal(false);
     setEditingTaskId(null);
     setFormErrors({});
@@ -186,6 +195,7 @@ function TodayTasks() {
     return Object.keys(errors).length === 0;
   }
 
+<<<<<<< HEAD
   // ADD / EDIT: the task is saved in MySQL first, then shown in the list.
   async function handleSubmit(event) {
     event.preventDefault();
@@ -259,6 +269,59 @@ function TodayTasks() {
     }
   }
 
+=======
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!validateForm()) return;
+
+    const cleanTitle = form.title.trim();
+
+    if (editingTaskId !== null) {
+      setTasks((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === editingTaskId
+            ? { ...task, title: cleanTitle, type: form.type }
+            : task
+        )
+      );
+      dispatch(showToastAction("Task updated successfully."));
+    } else {
+      const newTask = {
+        id: Date.now(),
+        title: cleanTitle,
+        type: form.type,
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+      setTasks((previousTasks) => [...previousTasks, newTask]);
+      dispatch(showToastAction("Task added successfully."));
+      dispatch(setSearchTermAction(""));
+      dispatch(setStatusFilterAction("All"));
+      dispatch(setCategoryFilterAction("All"));
+      dispatch(setSortByAction("newest"));
+    }
+
+    closeModal();
+  }
+
+  function handleToggleTask(taskId) {
+    setTasks((previousTasks) =>
+      previousTasks.map((task) =>
+        task.id === taskId ? { ...task, completed: !task.completed } : task
+      )
+    );
+
+    const task = tasks.find((item) => item.id === taskId);
+    dispatch(showToastAction(task?.completed ? "Task marked as pending." : "Task completed."));
+  }
+
+  function handleDeleteTask(taskId) {
+    const task = tasks.find((item) => item.id === taskId);
+    setTasks((previousTasks) => previousTasks.filter((item) => item.id !== taskId));
+    setOpenMenuId(null);
+    dispatch(showToastAction(`Deleted “${task?.title || "task"}”.`));
+  }
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
   function handleModalBackdrop(event) {
     if (event.target === event.currentTarget) closeModal();

@@ -8,6 +8,7 @@ import logo_img from '../../assets/octopus.png';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+<<<<<<< HEAD
 import {
   applyTheme,
   getTheme,
@@ -17,6 +18,8 @@ import {
 import AppIcon from './AppIcons.jsx';
 // workspace.css holds the shared app-window styles; the ClipDock theme sits on top of it.
 import '../../pages/workspace.css';
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 import './Sidebar.css';
 import '../../theme/clipdock.css';
 import '../../theme/clipdock-pages.css';
@@ -149,12 +152,18 @@ function readCollapsed() {
 
 export default function Sidebar() {
   // CONTEXT API: the signed-in user and logout come from AuthContext (global state).
+<<<<<<< HEAD
   const { user, logout: signOut } = useAuth();
   const [collapsed, setCollapsed] = useState(readCollapsed); // desktop: icon rail vs. full sidebar
   const [mobileOpen, setMobileOpen] = useState(false); // small screens: slide-in drawer
   const [theme, setThemeState] = useState(getTheme);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+=======
+  // `open` below is LOCAL state because only the sidebar itself needs it.
+  const { user, logout: signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -295,6 +304,7 @@ export default function Sidebar() {
           </button>
         </div>
 
+<<<<<<< HEAD
         <nav className="cs-nav" aria-label="CampSpace navigation">
           {groups.map((group) => (
             <div className="cs-nav-group" key={group}>
@@ -321,6 +331,28 @@ export default function Sidebar() {
               )}
             </div>
           ))}
+=======
+        <nav className="campspace-sidebar-nav" aria-label="CampSpace navigation">
+          {/* Navigation area containing links or controls for moving around the app. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
+          {SIDEBAR_ITEMS.map((item) => {
+            // FIX: /workspace/notes|calendar|code are dashboard tool windows, so keep Dashboard highlighted.
+            const active =
+              location.pathname === item.path ||
+              (item.path === '/dashboard' && location.pathname.startsWith('/workspace/'));
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`campspace-sidebar-item ${active ? 'active' : ''}`}
+                onClick={() => goTo(item.path)}
+                tabIndex={open ? 0 : -1}
+              >
+                <span className="campspace-sidebar-icon">{item.icon}</span>
+                <span className="campspace-sidebar-label">{item.label}</span>
+              </button>
+            );
+          })}
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
         </nav>
 
         <div className="cs-footer">
@@ -353,6 +385,7 @@ export default function Sidebar() {
             </span>
           </button>
 
+<<<<<<< HEAD
           <div className="cs-pop-wrap">
             <button
               type="button"
@@ -444,6 +477,24 @@ export default function Sidebar() {
             </button>
           )}
         </div>
+=======
+        {user && (
+          <div className="campspace-sidebar-user" title={user.email}>
+            <span className="campspace-sidebar-user-name">{user.name || 'Signed in'}</span>
+            <span className="campspace-sidebar-user-email">{user.email}</span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="campspace-sidebar-item campspace-sidebar-logout"
+          onClick={logout}
+          tabIndex={open ? 0 : -1}
+        >
+          <span className="campspace-sidebar-icon">↪</span>
+          <span className="campspace-sidebar-label">Logout</span>
+        </button>
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
       </aside>
 
       {showHeader && (

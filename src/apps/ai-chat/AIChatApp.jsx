@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
+<<<<<<< HEAD
 import {
   chatLocationChanged,
   chatStarted,
@@ -14,6 +15,9 @@ import {
   sendChatMessage,
 } from "../../store/chatStore.js";
 import { STORAGE_LOCATION_PRESETS } from "../../lib/api.js";
+=======
+import { chatStarted, sendChatMessage } from "../../store/chatStore.js";
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
 const RANDOM_PROMPTS = [
   "Explain array destructuring in JS simply.",
@@ -42,7 +46,17 @@ const GEMINI_MODEL = "gemini-3.6-flash";
 // FEE topics: JavaScript functions, React components/JSX, and the feature-specific
 // concepts used below.
 function getApiKey() {
+<<<<<<< HEAD
   return import.meta.env.VITE_GEMINI_API_KEY;
+=======
+  const config =
+    (window.CAMPSPACE_OAUTH_CONFIG &&
+      window.CAMPSPACE_OAUTH_CONFIG.gemini) ||
+    {};
+  const key = config.apiKey || import.meta.env?.VITE_GEMINI_API_KEY || "";
+  if (!key || key === "GEMINI_API_KEY") return "";
+  return key;
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 }
 
 function formatTime(totalSeconds) {
@@ -68,6 +82,7 @@ function renderMarkdown(markdown) {
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
+<<<<<<< HEAD
   const inlineFormat = (text) => {
     let safe = escapeHtml(text);
     const codeTokens = [];
@@ -130,6 +145,20 @@ function renderMarkdown(markdown) {
     out.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
   }
   return out.join("");
+=======
+  let safe = escapeHtml(markdown || "");
+  safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+  safe = safe.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+  );
+  safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  safe = safe.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+  safe = safe.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
+  safe = safe.replace(/(?<!_)_([^_\n]+)_(?!_)/g, "<em>$1</em>");
+  safe = safe.replace(/\n/g, "<br />");
+  return safe;
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 }
 
 // BEGINNER: AIChatApp()
@@ -145,9 +174,13 @@ export default function AIChatApp() {
 
   // GLOBAL STATE (Redux Toolkit): the same chat store used by the Cami AI page.
   const dispatch = useDispatch();
+<<<<<<< HEAD
   const { history, status, storageLocation } = useSelector(
     (state) => state.chat,
   );
+=======
+  const { history, status } = useSelector((state) => state.chat);
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
   const isSending = status === "loading";
 
   // LOCAL STATE (useState): only this window cares about these.
@@ -157,6 +190,7 @@ export default function AIChatApp() {
 
   const messagesContainerRef = useRef(null);
 
+<<<<<<< HEAD
   // Opening the window starts on a fresh chat and syncs saved sessions from MySQL.
   useEffect(() => {
     dispatch(chatStarted());
@@ -177,6 +211,21 @@ export default function AIChatApp() {
     }
     dispatch(chatLocationChanged(val));
   };
+=======
+  // Opening the window starts on a fresh chat.
+  useEffect(() => {
+    dispatch(chatStarted());
+  }, [dispatch]);
+
+  const windowStyle = useMemo(
+    () => ({
+      "--mainpage-x": "780px",
+      "--mainpage-y": "460px",
+      "--mainpage-w": "400px"
+    }),
+    []
+  );
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
   // Pick 3 random prompt suggestions on load
   useEffect(() => {
@@ -201,19 +250,30 @@ export default function AIChatApp() {
     };
   }, [isSending]);
 
+<<<<<<< HEAD
   // Scroll inside the chat window only when messages or loading state change
   useEffect(() => {
     const el = messagesContainerRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [history, isSending]);
+=======
+  // Scroll to bottom on new messages
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [history, isSending, elapsedTime]);
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
   function sendMessage(textToSend) {
     const text = (textToSend || input).trim();
     if (isSending || !text) return;
 
+<<<<<<< HEAD
     dispatch(
       sendChatMessage({ text, apiKey: getApiKey(), model: GEMINI_MODEL }),
     );
+=======
+    dispatch(sendChatMessage({ text, apiKey: getApiKey(), model: GEMINI_MODEL }));
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
     if (!textToSend) setInput("");
   }
 

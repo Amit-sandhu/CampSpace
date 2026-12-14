@@ -2509,10 +2509,15 @@ function runMainPageScript() {
     });
   }
 
+<<<<<<< HEAD
   // The Code Editor is now a React component (src/apps/code-editor/CodeEditorApp.jsx)
   // that talks to the
   // backend. Running this older DOM-based version too made the two fight over the same
   // elements and crash.
+=======
+  // The Code Editor is now a React component (src/apps/code-editor/CodeEditorApp.jsx) that talks to the
+  // backend. Running this older DOM-based version too made the two fight over the same elements and crash.
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
   // codeEditorApp();
 
   /* ---------------------------------------------------------

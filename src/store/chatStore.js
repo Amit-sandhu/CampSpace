@@ -14,12 +14,16 @@
  * createAsyncThunk dispatches pending / fulfilled / rejected for us, so the UI
  * only has to read `status` to show "Thinking..." or an error message.
  */
+<<<<<<< HEAD
 import {
   configureStore,
   createAsyncThunk,
   createSlice,
 } from "@reduxjs/toolkit";
 import { api, getStoredLocation, setStoredLocation } from "../lib/api.js";
+=======
+import { configureStore, createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
 const SESSIONS_STORAGE_KEY = "campspace-aichat-sessions";
 const MAX_HISTORY = 60;
@@ -57,16 +61,24 @@ async function callGemini(apiKey, model, history) {
     .filter((message) => message.role === "user" || message.role === "model")
     .map((message) => ({
       role: message.role,
+<<<<<<< HEAD
       parts: [{ text: message.text }],
+=======
+      parts: [{ text: message.text }]
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
     }));
 
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+<<<<<<< HEAD
     body: JSON.stringify({
       contents,
       generationConfig: { maxOutputTokens: 250 },
     }),
+=======
+    body: JSON.stringify({ contents, generationConfig: { maxOutputTokens: 250 } })
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
   });
 
   const data = await response.json();
@@ -74,7 +86,11 @@ async function callGemini(apiKey, model, history) {
   if (!response.ok) {
     throw new Error(
       (data && data.error && data.error.message) ||
+<<<<<<< HEAD
         "The AI request failed. Check the API key.",
+=======
+        "The AI request failed. Check the API key."
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
     );
   }
 
@@ -108,6 +124,7 @@ const initialState = {
   sessions: getStoredSessions(),
   currentSessionId: null,
   history: [],
+<<<<<<< HEAD
   storageLocation: getStoredLocation("aichat"),
   status: "idle", // "idle" | "loading" | "succeeded" | "failed"
   error: null,
@@ -137,12 +154,19 @@ async function persistSessionToDb(session, fallbackLocation) {
   }
 }
 
+=======
+  status: "idle", // "idle" | "loading" | "succeeded" | "failed"
+  error: null
+};
+
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 // ASYNC THUNK: add the user's message, call the AI, return the reply.
 // `condition` blocks a second request while one is still loading.
 export const sendChatMessage = createAsyncThunk(
   "chat/sendChatMessage",
   async ({ text, apiKey, model }, { dispatch, getState, rejectWithValue }) => {
     dispatch(userMessageAdded(text));
+<<<<<<< HEAD
     const {
       currentSessionId: sessionId,
       history,
@@ -151,6 +175,9 @@ export const sendChatMessage = createAsyncThunk(
     } = getState().chat;
     const activeSession = sessions.find((s) => s.id === sessionId);
     persistSessionToDb(activeSession, storageLocation);
+=======
+    const { currentSessionId: sessionId, history } = getState().chat;
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 
     if (!apiKey) {
       return rejectWithValue({ sessionId, message: NO_KEY_MESSAGE });
@@ -163,7 +190,11 @@ export const sendChatMessage = createAsyncThunk(
       return rejectWithValue({ sessionId, message: error.message });
     }
   },
+<<<<<<< HEAD
   { condition: (_arg, { getState }) => getState().chat.status !== "loading" },
+=======
+  { condition: (_arg, { getState }) => getState().chat.status !== "loading" }
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 );
 
 const chatSlice = createSlice({
@@ -180,13 +211,18 @@ const chatSlice = createSlice({
       if (session) state.history = session.messages || [];
     },
     chatDeleted(state, action) {
+<<<<<<< HEAD
       state.sessions = state.sessions.filter(
         (item) => item.id !== action.payload,
       );
+=======
+      state.sessions = state.sessions.filter((item) => item.id !== action.payload);
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
       if (state.currentSessionId === action.payload) {
         state.currentSessionId = null;
         state.history = [];
       }
+<<<<<<< HEAD
       api(`/api/ai-chats/${encodeURIComponent(action.payload)}`, {
         method: "DELETE",
       }).catch(() => {});
@@ -201,6 +237,8 @@ const chatSlice = createSlice({
         active.storageLocation = action.payload;
         persistSessionToDb(active, action.payload);
       }
+=======
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
     },
     userMessageAdded(state, action) {
       const text = action.payload;
@@ -212,14 +250,19 @@ const chatSlice = createSlice({
         state.sessions.unshift({
           id,
           title: text.length > 28 ? text.slice(0, 28) + "..." : text,
+<<<<<<< HEAD
           storageLocation: state.storageLocation,
           messages,
+=======
+          messages
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
         });
         state.currentSessionId = id;
         state.history = messages;
       } else {
         appendMessage(state, state.currentSessionId, message);
       }
+<<<<<<< HEAD
     },
   },
   extraReducers: (builder) => {
@@ -229,6 +272,12 @@ const chatSlice = createSlice({
           state.sessions = action.payload;
         }
       })
+=======
+    }
+  },
+  extraReducers: (builder) => {
+    builder
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
       .addCase(sendChatMessage.pending, (state) => {
         state.status = "loading";
         state.error = null;
@@ -237,18 +286,24 @@ const chatSlice = createSlice({
         state.status = "succeeded";
         appendMessage(state, action.payload.sessionId, {
           role: "model",
+<<<<<<< HEAD
           text: action.payload.reply,
         });
         const session = state.sessions.find(
           (s) => s.id === action.payload.sessionId,
         );
         persistSessionToDb(session, state.storageLocation);
+=======
+          text: action.payload.reply
+        });
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
       })
       .addCase(sendChatMessage.rejected, (state, action) => {
         const message = action.payload?.message || action.error.message;
         state.status = "failed";
         state.error = message;
         if (action.payload?.sessionId) {
+<<<<<<< HEAD
           appendMessage(state, action.payload.sessionId, {
             role: "error",
             text: message,
@@ -272,6 +327,18 @@ export const {
 
 export const chatStore = configureStore({
   reducer: { chat: chatSlice.reducer },
+=======
+          appendMessage(state, action.payload.sessionId, { role: "error", text: message });
+        }
+      });
+  }
+});
+
+export const { chatStarted, chatSelected, chatDeleted, userMessageAdded } = chatSlice.actions;
+
+export const chatStore = configureStore({
+  reducer: { chat: chatSlice.reducer }
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
 });
 
 // Persist the chat list to localStorage whenever it changes.

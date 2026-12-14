@@ -9,6 +9,7 @@
  * and src/lib/oauth.js; they show their messages through the bridge set up below.
  */
 
+<<<<<<< HEAD
 import { useEffect, useState } from 'react';
 import './login.css';
 import FormField from '../components/FormField.jsx';
@@ -32,9 +33,28 @@ const LOGIN_SCHEMA = {
 };
 
 const INITIAL_VALUES = { email: '', password: '' };
+=======
+import { useEffect, useState } from 'react'
+import './login.css'
+import FormField from '../components/FormField.jsx'
+import { useForm } from '../hooks/useForm.js'
+import { isEmail, minLength, required } from '../lib/validators.js'
+import { runAuthScript } from '../lib/auth.js'
+import { runOAuthScript } from '../lib/oauth.js'
+import '../lib/oauth-config.js'
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
+
+// VALIDATION STRATEGY: one schema = list of rules per field (same rules for both modes).
+const LOGIN_SCHEMA = {
+  email: [required('Enter your email address.'), isEmail('Enter a valid email address.')],
+  password: [required('Enter a password.'), minLength(4, 'Password must be at least 4 characters.')],
+}
+
+const INITIAL_VALUES = { email: '', password: '' }
 
 // BEGINNER: LoginPage()
 // Main job: show the sign-in / create-account card and handle the form with React state.
+<<<<<<< HEAD
 // FEE topics: form handling, validation strategies, reusable input components,
 // controlled components.
 export default function LoginPage() {
@@ -120,6 +140,30 @@ export default function LoginPage() {
         }
         auth.setSession(existingUser);
       }
+=======
+// FEE topics: form handling, validation strategies, reusable input components, controlled components.
+export default function LoginPage() {
+  // LOCAL STATE: only this page needs these.
+  const [mode, setMode] = useState('signin') // 'signin' | 'signup'
+  const [showPassword, setShowPassword] = useState(false)
+  const [message, setMessage] = useState({ text: '', isError: false })
+  const [redirecting, setRedirecting] = useState(false)
+
+  useEffect(function () {
+    document.body.className = ''
+
+    // Bridge: the legacy social sign-in code calls this to show its messages.
+    window.CampSpaceLoginMessage = function (text, isError) {
+      setMessage({ text: text, isError: Boolean(isError) })
+    }
+
+    runAuthScript()
+    runOAuthScript()
+
+    return function () {
+      delete window.CampSpaceLoginMessage
+      document.body.className = ''
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
     }
 
     setRedirecting(true);
@@ -158,6 +202,58 @@ export default function LoginPage() {
 
   const isSignup = mode === 'signup';
 
+  // Runs only after every field passed validation (see useForm.handleSubmit).
+  async function submitCredentials(values) {
+    const auth = window.CampSpaceAuth
+    const email = values.email.trim().toLowerCase()
+    const password = values.password
+    const users = auth.getUsers()
+
+    if (mode === 'signup') {
+      if (users[email]) {
+        setMessage({ text: 'An account with that email already exists \u2014 sign in instead.', isError: true })
+        return
+      }
+
+      const newUser = { email: email, password: password, name: auth.nameFromEmail(email) }
+      users[email] = newUser
+      auth.saveUsers(users)
+      auth.setSession(newUser)
+    } else {
+      const existingUser = users[email]
+      if (!existingUser || existingUser.password !== password) {
+        setMessage({ text: 'Incorrect email or password.', isError: true })
+        return
+      }
+      auth.setSession(existingUser)
+    }
+
+    setRedirecting(true)
+    setMessage({ text: 'Success \u2014 redirecting\u2026', isError: false })
+    window.setTimeout(function () {
+      window.location.href = '/?page=workspace'
+    }, 350)
+  }
+
+  const { values, errors, isSubmitting, handleChange, handleBlur, handleSubmit } = useForm({
+    initialValues: INITIAL_VALUES,
+    schema: LOGIN_SCHEMA,
+    onSubmit: submitCredentials,
+  })
+
+  function toggleMode(event) {
+    event.preventDefault()
+    setMode(mode === 'signup' ? 'signin' : 'signup')
+    setMessage({ text: '', isError: false })
+  }
+
+  function showForgotMessage(event) {
+    event.preventDefault()
+    setMessage({ text: "Password reset isn't available in this preview yet.", isError: false })
+  }
+
+  const isSignup = mode === 'signup'
+
   return (
     <div className="login-page-root">
       <video autoPlay muted loop playsInline className="background-video">
@@ -182,6 +278,7 @@ export default function LoginPage() {
 
         <img className="logo" src="/images/octopus.png" alt="CampSpace" />
 
+<<<<<<< HEAD
         <h1 id="login-heading">
           {isSignup ? 'Create your account' : 'Welcome back'}
         </h1>
@@ -196,6 +293,15 @@ export default function LoginPage() {
            FORM HANDLING: onSubmit runs validation first; noValidate lets our own
            messages show.
         */}
+=======
+        <h1 id="login-heading">{isSignup ? 'Create your account' : 'Welcome back'}</h1>
+
+        <p className="subtitle" id="login-subtitle">
+          {isSignup ? 'Set a password to start using CampSpace' : 'Sign in to continue to your workspace'}
+        </p>
+
+        {/* FORM HANDLING: onSubmit runs validation first; noValidate lets our own messages show. */}
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
         <form onSubmit={handleSubmit} noValidate>
           <FormField id="login-email" label="Email" error={errors.email}>
             <div className="input-box">
@@ -210,13 +316,18 @@ export default function LoginPage() {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 aria-invalid={Boolean(errors.email)}
+<<<<<<< HEAD
                 aria-describedby={
                   errors.email ? 'login-email-error' : undefined
                 }
+=======
+                aria-describedby={errors.email ? 'login-email-error' : undefined}
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
               />
             </div>
           </FormField>
 
+<<<<<<< HEAD
           <FormField
             id="login-password"
             label="Password"
@@ -271,15 +382,67 @@ export default function LoginPage() {
             {message.text}
           </p>
 
+=======
+          <FormField id="login-password" label="Password" error={errors.password}>
+            <div className="input-box">
+              <i className="fa-solid fa-lock"></i>
+
+              <input
+                type={showPassword ? 'text' : 'password'}
+                id="login-password"
+                name="password"
+                placeholder="password"
+                autoComplete={isSignup ? 'new-password' : 'current-password'}
+                value={values.password}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? 'login-password-error' : undefined}
+              />
+
+              <i
+                className={showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'}
+                id="login-eye-toggle"
+                role="button"
+                tabIndex={0}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword(!showPassword)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setShowPassword(!showPassword)
+                  }
+                }}
+              ></i>
+            </div>
+          </FormField>
+
+          <p
+            className={
+              'login-message' +
+              (message.text ? ' login-message--visible' : '') +
+              (message.isError ? ' login-message--error' : '')
+            }
+            id="login-message"
+            role="status"
+          >
+            {message.text}
+          </p>
+
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
           <button
             className="login-btn"
             id="login-btn"
             type="submit"
             disabled={isSubmitting || redirecting}
           >
+<<<<<<< HEAD
             <span id="login-btn-label">
               {isSignup ? 'Create account' : 'Sign In'}
             </span>
+=======
+            <span id="login-btn-label">{isSignup ? 'Create account' : 'Sign In'}</span>
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
             <i className="fa-solid fa-arrow-right"></i>
           </button>
         </form>
@@ -325,9 +488,13 @@ export default function LoginPage() {
         </div>
 
         <div className="footer-links">
+<<<<<<< HEAD
           <a href="#" id="login-forgot" onClick={showForgotMessage}>
             Forgot password?
           </a>
+=======
+          <a href="#" id="login-forgot" onClick={showForgotMessage}>Forgot password?</a>
+>>>>>>> 8d62025f1099419805a127fa12a8132c45588cdd
           <a href="#" id="login-toggle-mode" onClick={toggleMode}>
             {isSignup ? 'Sign in instead \u2190' : 'Create account \u2192'}
           </a>
