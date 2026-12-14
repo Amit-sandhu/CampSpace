@@ -6,6 +6,14 @@
  */
 
 import { useEffect, useMemo, useState, useRef } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  chatLocationChanged,
+  chatStarted,
+  fetchAiChats,
+  sendChatMessage,
+} from "../../store/chatStore.js";
+import { STORAGE_LOCATION_PRESETS } from "../../lib/api.js";
 
 const RANDOM_PROMPTS = [
   "Explain array destructuring in JS simply.",
@@ -14,61 +22,27 @@ const RANDOM_PROMPTS = [
   "What is the difference between Flexbox and Grid?",
   "How do Laplace transforms simplify differential equations?",
   "Generate a CSS glassmorphism card layout.",
-  "Write a C function to reverse an array in-place."
+  "Write a C function to reverse an array in-place.",
 ];
 
 const WELCOME_MESSAGES = [
   "Welcome back. What are we working on today?",
   "Good to see you again. Ready to get something done?",
-  "Welcome back — let’s make today a productive one.",
-  "Hey, welcome back. I’m here whenever you need me.",
-  "Back again? Nice. What’s on your mind?",
-  "Welcome back. Pick a problem and let’s solve it together."
+  "Welcome back — let's make today a productive one.",
+  "Hey, welcome back. I'm here whenever you need me.",
+  "Back again? Nice. What's on your mind?",
+  "Welcome back. Pick a problem and let's solve it together.",
 ];
 
-const SESSIONS_STORAGE_KEY = "campspace-aichat-sessions";
-const MAX_HISTORY = 60;
 const GEMINI_MODEL = "gemini-3.6-flash";
 
 // BEGINNER: getApiKey()
 // This component/function is responsible for the getApiKey part of this feature.
 // It keeps that task in one place so the surrounding JSX and state logic are easier to understand.
-// FEE topics: JavaScript functions, React components/JSX, and the feature-specific concepts used below.
+// FEE topics: JavaScript functions, React components/JSX, and the feature-specific
+// concepts used below.
 function getApiKey() {
-  const config =
-    (window.CAMPSPACE_OAUTH_CONFIG &&
-      window.CAMPSPACE_OAUTH_CONFIG.gemini) ||
-    {};
-  const key = config.apiKey || import.meta.env?.VITE_GEMINI_API_KEY || "";
-  if (!key || key === "GEMINI_API_KEY") return "";
-  return key;
-}
-
-// BEGINNER: getStoredSessions()
-// This component/function is responsible for the getStoredSessions part of this feature.
-// It keeps that task in one place so the surrounding JSX and state logic are easier to understand.
-// FEE topics: JavaScript functions, React components/JSX, and the feature-specific concepts used below.
-function getStoredSessions() {
-  try {
-    const stored = localStorage.getItem(SESSIONS_STORAGE_KEY);
-    if (!stored) return [];
-    const parsed = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-// BEGINNER: saveStoredSessions()
-// This component/function is responsible for the saveStoredSessions part of this feature.
-// It keeps that task in one place so the surrounding JSX and state logic are easier to understand.
-// FEE topics: JavaScript functions, React components/JSX, and the feature-specific concepts used below.
-function saveStoredSessions(sessions) {
-  try {
-    localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(sessions));
-  } catch {
-    // Keep app functional if localStorage fails
-  }
+  return import.meta.env.VITE_GEMINI_API_KEY;
 }
 
 function formatTime(totalSeconds) {
@@ -83,7 +57,8 @@ function formatTime(totalSeconds) {
 // BEGINNER: renderMarkdown()
 // This component/function is responsible for the renderMarkdown part of this feature.
 // It keeps that task in one place so the surrounding JSX and state logic are easier to understand.
-// FEE topics: JavaScript functions, React components/JSX, and the feature-specific concepts used below.
+// FEE topics: JavaScript functions, React components/JSX, and the feature-specific
+// concepts used below.
 function renderMarkdown(markdown) {
   const escapeHtml = (value) =>
     String(value)
@@ -93,98 +68,115 @@ function renderMarkdown(markdown) {
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
-  let safe = escapeHtml(markdown || "");
-  safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
-  safe = safe.replace(
-    /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
-    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
-  );
-  safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  safe = safe.replace(/__([^_]+)__/g, "<strong>$1</strong>");
-  safe = safe.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
-  safe = safe.replace(/(?<!_)_([^_\n]+)_(?!_)/g, "<em>$1</em>");
-  safe = safe.replace(/\n/g, "<br />");
-  return safe;
-}
-
-async function callGemini(apiKey, history) {
-  const url =
-    "https://generativelanguage.googleapis.com/v1beta/models/" +
-    GEMINI_MODEL +
-    ":generateContent?key=" +
-    encodeURIComponent(apiKey);
-
-  const contents = history
-    .filter((message) => message.role === "user" || message.role === "model")
-    .map((message) => ({
-      role: message.role,
-      parts: [{ text: message.text }]
-    }));
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents,
-      generationConfig: {
-        maxOutputTokens: 250
-      }
-    })
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      (data && data.error && data.error.message) ||
-        "The AI request failed. Check the API key."
+  const inlineFormat = (text) => {
+    let safe = escapeHtml(text);
+    const codeTokens = [];
+    safe = safe.replace(/`([^`]+)`/g, (_, code) => {
+      const token = `___CODE_${codeTokens.length}___`;
+      codeTokens.push(`<code>${code}</code>`);
+      return token;
+    });
+    safe = safe.replace(
+      /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
     );
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+    safe = safe.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
+    safe = safe.replace(/(?<!_)_([^_\n]+)_(?!_)/g, "<em>$1</em>");
+    for (let i = 0; i < codeTokens.length; i++) {
+      safe = safe.replace(`___CODE_${i}___`, codeTokens[i]);
+    }
+    return safe;
+  };
+
+  const lines = String(markdown || "")
+    .replace(/\r\n/g, "\n")
+    .split("\n");
+  const out = [];
+  let inCode = false;
+  let codeLines = [];
+
+  for (const line of lines) {
+    if (line.trim().startsWith("```")) {
+      if (!inCode) {
+        inCode = true;
+        codeLines = [];
+      } else {
+        out.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+        inCode = false;
+      }
+      continue;
+    }
+    if (inCode) {
+      codeLines.push(line);
+      continue;
+    }
+    const heading = line.match(/^\s{0,3}(#{1,3})\s+(.+)$/);
+    if (heading) {
+      const lvl = heading[1].length;
+      out.push(`<h${lvl}>${inlineFormat(heading[2])}</h${lvl}>`);
+    } else if (/^\s*[-*+]\s+(.+)$/.test(line)) {
+      out.push(
+        `<div>• ${inlineFormat(line.replace(/^\s*[-*+]\s+/, ""))}</div>`,
+      );
+    } else if (!line.trim()) {
+      out.push("<br />");
+    } else {
+      out.push(`<div>${inlineFormat(line)}</div>`);
+    }
   }
-
-  const parts =
-    data &&
-    data.candidates &&
-    data.candidates[0] &&
-    data.candidates[0].content &&
-    data.candidates[0].content.parts;
-
-  const text = parts ? parts.map((part) => part.text || "").join("") : "";
-
-  if (!text) {
-    throw new Error("No response was returned. Try rephrasing your message.");
+  if (inCode) {
+    out.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
   }
-
-  return text;
+  return out.join("");
 }
 
 // BEGINNER: AIChatApp()
 // This component/function is responsible for the AIChatApp part of this feature.
 // It keeps that task in one place so the surrounding JSX and state logic are easier to understand.
-// FEE topics: JavaScript functions, React components/JSX, and the feature-specific concepts used below.
+// FEE topics: JavaScript functions, React components/JSX, and the feature-specific
+// concepts used below.
 export default function AIChatApp() {
   const welcome = useMemo(
     () => WELCOME_MESSAGES[Math.floor(Math.random() * WELCOME_MESSAGES.length)],
-    []
+    [],
   );
 
-  const [sessions, setSessions] = useState(getStoredSessions);
-  const [currentSessionId, setCurrentSessionId] = useState(null);
-  const [history, setHistory] = useState([]);
+  // GLOBAL STATE (Redux Toolkit): the same chat store used by the Cami AI page.
+  const dispatch = useDispatch();
+  const { history, status, storageLocation } = useSelector(
+    (state) => state.chat,
+  );
+  const isSending = status === "loading";
+
+  // LOCAL STATE (useState): only this window cares about these.
   const [input, setInput] = useState("");
-  const [isSending, setIsSending] = useState(false);
   const [suggestedPrompts, setSuggestedPrompts] = useState([]);
   const [elapsedTime, setElapsedTime] = useState(0);
 
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
 
-  const windowStyle = useMemo(
-    () => ({
-      "--mainpage-x": "780px",
-      "--mainpage-y": "460px",
-      "--mainpage-w": "400px"
-    }),
-    []
-  );
+  // Opening the window starts on a fresh chat and syncs saved sessions from MySQL.
+  useEffect(() => {
+    dispatch(chatStarted());
+    dispatch(fetchAiChats());
+  }, [dispatch]);
+
+  const handleLocationChange = (e) => {
+    const val = e.target.value;
+    if (val === "__custom__") {
+      const custom = window.prompt(
+        "Enter folder path to store AI chats:",
+        storageLocation,
+      );
+      if (custom && custom.trim()) {
+        dispatch(chatLocationChanged(custom.trim()));
+      }
+      return;
+    }
+    dispatch(chatLocationChanged(val));
+  };
 
   // Pick 3 random prompt suggestions on load
   useEffect(() => {
@@ -209,101 +201,20 @@ export default function AIChatApp() {
     };
   }, [isSending]);
 
-  // Load history when current session ID changes
+  // Scroll inside the chat window only when messages or loading state change
   useEffect(() => {
-    if (!currentSessionId) {
-      setHistory([]);
-      return;
-    }
-    const current = sessions.find((s) => s.id === currentSessionId);
-    if (current) {
-      setHistory(current.messages || []);
-    }
-  }, [currentSessionId]);
+    const el = messagesContainerRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [history, isSending]);
 
-  // Persist sessions whenever they update
-  useEffect(() => {
-    saveStoredSessions(sessions);
-  }, [sessions]);
-
-  // Scroll to bottom on new messages
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [history, isSending, elapsedTime]);
-
-  async function sendMessage(textToSend) {
+  function sendMessage(textToSend) {
     const text = (textToSend || input).trim();
     if (isSending || !text) return;
 
-    const apiKey = getApiKey();
-    const nextHistory = [...history, { role: "user", text }];
-
-    let activeSessionId = currentSessionId;
-
-    if (!activeSessionId) {
-      activeSessionId = Date.now().toString();
-      const newSession = {
-        id: activeSessionId,
-        title: text.length > 28 ? text.slice(0, 28) + "..." : text,
-        messages: nextHistory
-      };
-      setSessions([newSession, ...sessions]);
-      setCurrentSessionId(activeSessionId);
-    } else {
-      setSessions((prev) =>
-        prev.map((s) =>
-          s.id === activeSessionId ? { ...s, messages: nextHistory } : s
-        )
-      );
-    }
-
+    dispatch(
+      sendChatMessage({ text, apiKey: getApiKey(), model: GEMINI_MODEL }),
+    );
     if (!textToSend) setInput("");
-    setHistory(nextHistory);
-
-    if (!apiKey) {
-      const errorHistory = [
-        ...nextHistory,
-        { role: "error", text: "Cami isn’t set up yet :(" }
-      ];
-      setHistory(errorHistory);
-      setSessions((prev) =>
-        prev.map((s) =>
-          s.id === activeSessionId ? { ...s, messages: errorHistory } : s
-        )
-      );
-      return;
-    }
-
-    setIsSending(true);
-
-    try {
-      const reply = await callGemini(apiKey, nextHistory);
-      const finalHistory = [
-        ...nextHistory,
-        { role: "model", text: reply }
-      ].slice(-MAX_HISTORY);
-
-      setHistory(finalHistory);
-      setSessions((prevSessions) =>
-        prevSessions.map((s) =>
-          s.id === activeSessionId ? { ...s, messages: finalHistory } : s
-        )
-      );
-    } catch (error) {
-      const errorHistory = [
-        ...nextHistory,
-        { role: "error", text: error.message }
-      ].slice(-MAX_HISTORY);
-
-      setHistory(errorHistory);
-      setSessions((prevSessions) =>
-        prevSessions.map((s) =>
-          s.id === activeSessionId ? { ...s, messages: errorHistory } : s
-        )
-      );
-    } finally {
-      setIsSending(false);
-    }
   }
 
   // BEGINNER: handleKeyDown()
@@ -318,50 +229,68 @@ export default function AIChatApp() {
   };
 
   return (
-    <section
-      className="mainpage-window mainpage-window--aichat mainpage-window--hidden"
-      data-mainpage-window=""
-      data-app="aichat"
-      style={windowStyle}
-    >
-      <header className="mainpage-window-bar" data-mainpage-drag-handle="">
-        {/* Semantic header that identifies the top part of this ui section. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
-        <div className="mainpage-traffic-lights">
-          {/* Window control buttons for close, minimize, and maximize. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
-          <button
-            className="mainpage-tl mainpage-tl--red"
-            data-mainpage-action="close"
-            aria-label="Close"
-          ></button>
-          <button
-            className="mainpage-tl mainpage-tl--yellow"
-            data-mainpage-action="minimize"
-            aria-label="Minimize"
-          ></button>
-          <button
-            className="mainpage-tl mainpage-tl--green"
-            data-mainpage-action="maximize"
-            aria-label="Maximize"
-          ></button>
-        </div>
+    <div className="mainpage-window mainpage-window--aichat">
+      <header className="mainpage-window-bar">
         <h2 className="mainpage-window-title">Cami</h2>
+        <select
+          className="mainpage-code-lang-select mainpage-location-select"
+          aria-label="AI chat storage location"
+          title={`Save chats to: ${storageLocation}`}
+          value={
+            STORAGE_LOCATION_PRESETS.includes(storageLocation)
+              ? storageLocation
+              : "__custom_val__"
+          }
+          onChange={handleLocationChange}
+        >
+          {STORAGE_LOCATION_PRESETS.map((loc) => (
+            <option key={loc} value={loc}>
+              {loc}
+            </option>
+          ))}
+          {!STORAGE_LOCATION_PRESETS.includes(storageLocation) && (
+            <option value="__custom_val__">{storageLocation}</option>
+          )}
+          <option value="__custom__">Custom folder path...</option>
+        </select>
       </header>
 
       <div className="mainpage-window-body mainpage-aichat-body">
-        {/* Campus chat interface containing messages and the message input. — FEE topics: JSX + semantic HTML + event handling; className connects this structure to the CSS styling. */}
-        <div className="mainpage-aichat-messages">
-          {/* Campus chat interface containing messages and the message input. — FEE topics: JSX + semantic HTML + event handling; className connects this structure to the CSS styling. */}
+        {/*
+           Campus chat interface containing messages and the message input. — FEE
+           topics: JSX + semantic HTML + event handling; className connects this
+           structure to the CSS styling.
+        */}
+        <div className="mainpage-aichat-messages" ref={messagesContainerRef}>
+          {/*
+             Campus chat interface containing messages and the message input. — FEE
+             topics: JSX + semantic HTML + event handling; className connects this
+             structure to the CSS styling.
+          */}
           {history.length === 0 && (
-            <div className="cami-welcome" style={{ padding: "12px 0", textAlign: "center" }}>
-              {/* Welcome area with the current date and quick actions. — FEE topics: JSX + semantic HTML; className connects this structure to the CSS styling. */}
-              <h2 style={{ fontSize: "1rem", fontWeight: "500", opacity: 0.8 }}>{welcome}</h2>
+            <div
+              className="cami-welcome"
+              style={{ padding: "12px 0", textAlign: "center" }}
+            >
+              {/*
+                 Welcome area with the current date and quick actions. — FEE topics: JSX
+                 + semantic HTML; className connects this structure to the CSS styling.
+              */}
+              <h2 style={{ fontSize: "1rem", fontWeight: "500", opacity: 0.8 }}>
+                {welcome}
+              </h2>
             </div>
           )}
 
           {history.map((msg, idx) => (
-            <div key={`${idx}-${msg.role}`} className={`cami-msg-row ${msg.role === 'model' ? 'ai' : msg.role}`}>
-              <div className={`cami-avatar ${msg.role === 'model' ? 'ai' : msg.role}`}>
-                {msg.role === 'model' ? '✦' : msg.role === 'error' ? '!' : 'U'}
+            <div
+              key={`${idx}-${msg.role}`}
+              className={`cami-msg-row ${msg.role === "model" ? "ai" : msg.role}`}
+            >
+              <div
+                className={`cami-avatar ${msg.role === "model" ? "ai" : msg.role}`}
+              >
+                {msg.role === "model" ? "✦" : msg.role === "error" ? "!" : "U"}
               </div>
               {msg.role === "user" ? (
                 <div className="cami-msg-bubble">{msg.text}</div>
@@ -369,7 +298,7 @@ export default function AIChatApp() {
                 <div
                   className="cami-msg-bubble"
                   dangerouslySetInnerHTML={{
-                    __html: renderMarkdown(msg.text)
+                    __html: renderMarkdown(msg.text),
                   }}
                 />
               )}
@@ -384,7 +313,6 @@ export default function AIChatApp() {
               </div>
             </div>
           )}
-          <div ref={messagesEndRef} />
         </div>
 
         {history.length === 0 && (
@@ -403,7 +331,11 @@ export default function AIChatApp() {
         )}
 
         <div className="mainpage-aichat-input-row">
-          {/* Campus chat interface containing messages and the message input. — FEE topics: JSX + semantic HTML + event handling; className connects this structure to the CSS styling. */}
+          {/*
+             Campus chat interface containing messages and the message input. — FEE
+             topics: JSX + semantic HTML + event handling; className connects this
+             structure to the CSS styling.
+          */}
           <input
             type="text"
             value={input}
@@ -435,6 +367,6 @@ export default function AIChatApp() {
           </button>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
